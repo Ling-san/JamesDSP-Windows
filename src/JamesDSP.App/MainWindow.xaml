@@ -1,0 +1,1514 @@
+<Window x:Class="JamesDSP.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="JamesDSP for Windows"
+        Width="1180" Height="760" MinWidth="900" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource M3Bg}"
+        Foreground="{DynamicResource M3TextPrimary}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="56"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="28"/>
+        </Grid.RowDefinitions>
+
+        <!-- ROW 0: PERSISTENT TOP DESKTOP TOOLBAR -->
+        <Border Grid.Row="0" Background="{DynamicResource M3BottomBar}"
+                BorderBrush="{DynamicResource M3Outline}" BorderThickness="0,0,0,1"
+                Padding="12,0,16,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Sidebar toggle + Brand + Master Power Pill -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnToggleSidebar" Style="{StaticResource M3IconBtn}"
+                            Width="36" Height="36" FontSize="16" Content="☰"
+                            ToolTip="{DynamicResource S_Top_SidebarTooltip}" Click="OnToggleSidebarClick"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,16,0">
+                        <TextBlock Text="JamesDSP" FontSize="17" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource M3TextPrimary}" VerticalAlignment="Center"/>
+                        <TextBlock Text="for Windows" FontSize="11"
+                                   Foreground="{DynamicResource M3TextSecondary}" VerticalAlignment="Bottom"
+                                   Margin="6,0,0,2"/>
+                    </StackPanel>
+                    <Button x:Name="BtnPowerPill" Style="{StaticResource M3PowerPill}"
+                            Click="OnMasterFabClick" ToolTip="{DynamicResource S_Top_PowerTooltip}">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="M12,3 V11 M7.05,5.05 A7,7 0 1 0 16.95,5.05"
+                                  Stroke="{DynamicResource M3FabFg}" StrokeThickness="2.2"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Width="15" Height="15" Stretch="Uniform"
+                                  VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="TxtPowerLabel" Text="{DynamicResource S_Top_PowerOn}" FontSize="12.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource M3FabFg}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Center: Live Stereo Peak VU Meters -->
+                <Grid x:Name="MeterStrip" Grid.Column="1" VerticalAlignment="Center"
+                      HorizontalAlignment="Stretch" MinWidth="60" MaxWidth="260" Margin="14,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="IN" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Border Height="4" Background="{DynamicResource M3Surface}" CornerRadius="2" Margin="0,0,0,3">
+                            <Rectangle x:Name="MeterInL" Fill="{DynamicResource M3Primary}" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
+                        </Border>
+                        <Border Height="4" Background="{DynamicResource M3Surface}" CornerRadius="2">
+                            <Rectangle x:Name="MeterInR" Fill="{DynamicResource M3Primary}" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Grid.Column="3" Text="OUT" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <StackPanel Grid.Column="4" VerticalAlignment="Center">
+                        <Border Height="4" Background="{DynamicResource M3Surface}" CornerRadius="2" Margin="0,0,0,3">
+                            <Rectangle x:Name="MeterOutL" Fill="{DynamicResource M3OkGreen}" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
+                        </Border>
+                        <Border Height="4" Background="{DynamicResource M3Surface}" CornerRadius="2">
+                            <Rectangle x:Name="MeterOutR" Fill="{DynamicResource M3OkGreen}" HorizontalAlignment="Left" Width="0" RadiusX="2" RadiusY="2"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Right: Update Badge + Quick Preset + Reset Defaults + Quick Lang + APO Status Pill -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnUpdateBadge" Style="{StaticResource M3FilledBtn}"
+                            Padding="10,5" Margin="0,0,8,0" FontSize="11.5"
+                            Content="{DynamicResource S_Top_UpdateBadge}" Visibility="Collapsed"
+                            ToolTip="{DynamicResource S_Top_UpdateBadgeTooltip}"
+                            Click="OnUpdateBadgeClick"/>
+                    <ComboBox x:Name="CmbQuickPreset" Width="150" Height="32" Margin="0,0,8,0"
+                              ToolTip="{DynamicResource S_Top_QuickPresetTooltip}" SelectionChanged="OnQuickPresetChanged"/>
+                    <Button x:Name="BtnResetAll" Style="{StaticResource M3Chip}" Margin="0,0,8,0" Padding="10,5"
+                            Content="{DynamicResource S_Top_ResetAll}" ToolTip="{DynamicResource S_Top_ResetAllTooltip}" Click="OnResetAllClick"/>
+                    <Button x:Name="BtnQuickLang" Style="{StaticResource M3Chip}" Margin="0,0,8,0" Padding="10,5"
+                            Content="EN" ToolTip="{DynamicResource S_Top_LangTooltip}" Click="OnQuickLangToggleClick"/>
+                    <Border x:Name="ApoStatusPill" CornerRadius="13" Padding="10,5"
+                            Background="{DynamicResource M3Surface}" BorderBrush="{DynamicResource M3Outline}"
+                            BorderThickness="1" Cursor="Hand" VerticalAlignment="Center"
+                            ToolTip="{DynamicResource S_Top_ApoPillTooltip}"
+                            MouseLeftButtonUp="OnApoBadgeClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="ApoStatusDot" Width="8" Height="8"
+                                     Fill="{DynamicResource M3SwitchThumbOff}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="TxtApoBadge" Text="{DynamicResource S_Top_ApoUnregistered}" FontSize="11.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ROW 1: TWO-PANE DESKTOP ADAPTIVE WORKSPACE -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ColSidebar" Width="272"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANE: ALL 13 ANDROID DSP MODULES IN EXACT ORDER -->
+            <Border x:Name="SidebarPanel" Grid.Column="0"
+                    Background="{DynamicResource M3BottomBar}"
+                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0,0,1,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="10,10,10,10">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_Nav_GroupSignal}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="12,2,0,6"/>
+
+                        <!-- Overview & Output Control -->
+                        <Border x:Name="NavOverview" CornerRadius="11" Padding="8,7" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Overview" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndOverview" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Visible"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Overview}" FontSize="13" FontWeight="Medium" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                <Ellipse Grid.Column="2" Width="7" Height="7" Fill="{DynamicResource M3Primary}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 1. Dynamic range compander -->
+                        <Border x:Name="NavComp" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Comp" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndComp" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Comp}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideComp" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Comp" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 2. Dynamic bass boost -->
+                        <Border x:Name="NavBass" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Bass" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndBass" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Bass}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideBass" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Bass" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 3. Multimodal EQ -->
+                        <Border x:Name="NavEq" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Eq" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndEq" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Eq}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideEq" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Eq" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 4. Parametric EQ (NEW) -->
+                        <Border x:Name="NavPeq" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Peq" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndPeq" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Peq}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSidePeq" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Peq" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 5. Arbitrary Response / AutoEQ -->
+                        <Border x:Name="NavGeq" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Geq" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndGeq" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Geq}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideGeq" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Geq" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 6. ViPER-DDC -->
+                        <Border x:Name="NavDdc" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Ddc" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndDdc" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Ddc}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideDdc" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Ddc" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 7. Convolver (IR) -->
+                        <Border x:Name="NavConv" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Conv" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndConv" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Conv}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideConv" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Conv" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 8. Liveprog -->
+                        <Border x:Name="NavLive" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Live" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndLive" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Live}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideLive" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Live" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 9. Vacuum Tube / Analog modelling -->
+                        <Border x:Name="NavTube" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Tube" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndTube" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Tube}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideTube" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Tube" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 10. Soundstage wideness -->
+                        <Border x:Name="NavStereo" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Stereo" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndStereo" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Stereo}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideStereo" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Stereo" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 11. Crossfeed -->
+                        <Border x:Name="NavCrossfeed" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Crossfeed" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndCrossfeed" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Crossfeed}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideCrossfeed" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Crossfeed" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- 12. Virtual room effect (Reverb) -->
+                        <Border x:Name="NavReverb" CornerRadius="11" Padding="8,5.5" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Reverb" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndReverb" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Reverb}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,6,0"/>
+                                <CheckBox x:Name="ChkSideReverb" Grid.Column="2" Style="{StaticResource M3SwitchCompact}" Tag="Reverb" Click="OnSidebarSwitchClick"/>
+                            </Grid>
+                        </Border>
+
+                        <Border Height="1" Background="{DynamicResource M3Outline}" Opacity="0.55" Margin="8,10,8,8"/>
+                        <TextBlock Text="{DynamicResource S_Nav_GroupSystem}" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="12,0,0,6"/>
+
+                        <Border x:Name="NavPresets" CornerRadius="11" Padding="8,7" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Presets" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndPresets" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Presets}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="NavDevices" CornerRadius="11" Padding="8,7" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Devices" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndDevices" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Devices}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+
+                        <Border x:Name="NavSettings" CornerRadius="11" Padding="8,7" Margin="0,0,0,2"
+                                Cursor="Hand" Background="Transparent" Tag="Settings" MouseLeftButtonUp="OnNavRowClick">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="IndSettings" Width="3.5" Height="16" CornerRadius="2"
+                                        Background="{DynamicResource M3Primary}" Margin="0,0,8,0" Visibility="Hidden"/>
+                                <TextBlock Grid.Column="1" Text="{DynamicResource S_Nav_Settings}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- RIGHT PANE: DESKTOP DETAIL WORKSPACE -->
+            <Grid x:Name="DetailHost" Grid.Column="1" Margin="20,14,20,12">
+
+                <!-- 1. VIEW: OVERVIEW & OUTPUT CONTROL & DEVICE PROFILES -->
+                <ScrollViewer x:Name="ViewOverview" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_Overview_Title}" FontSize="21" FontWeight="SemiBold" Margin="2,0,0,2"/>
+                        <TextBlock Text="{DynamicResource S_Overview_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="2,0,0,14"/>
+
+                        <!-- Non-Intrusive Auto-Update Banner -->
+                        <Border x:Name="BannerUpdate" Visibility="Collapsed"
+                                Background="{DynamicResource M3CardHeaderActive}"
+                                BorderBrush="{DynamicResource M3Primary}" BorderThickness="1"
+                                CornerRadius="16" Padding="18,14" Margin="0,0,0,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock x:Name="TxtUpdateBannerMeta" DockPanel.Dock="Right" Text="" FontSize="11.5"
+                                               Foreground="{DynamicResource M3TextSecondary}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="TxtUpdateBannerTitle" Text="{DynamicResource S_Top_UpdateBadge}" FontSize="14.5"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource M3TextPrimary}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="10" Padding="12,8" Margin="0,0,0,10"
+                                        BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6">
+                                    <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto">
+                                        <TextBlock x:Name="TxtUpdateBannerNotes" Text="" FontSize="12"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap"/>
+                                    </ScrollViewer>
+                                </Border>
+                                <StackPanel x:Name="PanelUpdateProgress" Visibility="Collapsed" Margin="0,0,0,10">
+                                    <ProgressBar x:Name="PrgUpdateDownload" Height="6" Minimum="0" Maximum="100"
+                                                 Foreground="{DynamicResource M3Primary}" Background="{DynamicResource M3Surface}"
+                                                 Margin="0,0,0,4"/>
+                                    <TextBlock x:Name="TxtUpdateProgress" Text="{DynamicResource S_Overview_UpdatePreparing}" FontSize="11.5"
+                                               Foreground="{DynamicResource M3TextSecondary}"/>
+                                </StackPanel>
+                                <WrapPanel>
+                                    <Button x:Name="BtnUpdateDownload" Style="{StaticResource M3FilledBtn}"
+                                            Margin="0,0,8,0" Content="{DynamicResource S_Overview_UpdateBtnDownload}" Click="OnUpdateDownloadClick"/>
+                                    <Button x:Name="BtnUpdateOpenPage" Style="{StaticResource M3Chip}"
+                                            Margin="0,0,8,0" Content="{DynamicResource S_Overview_UpdateBtnOpenPage}" Click="OnUpdateOpenPageClick"/>
+                                    <Button x:Name="BtnUpdateSnooze" Style="{StaticResource M3Chip}"
+                                            Margin="0,0,8,0" Content="{DynamicResource S_Overview_UpdateBtnSnooze}" Click="OnUpdateSnoozeClick"/>
+                                    <Button x:Name="BtnUpdateSkip" Style="{StaticResource M3Chip}"
+                                            Margin="0" Content="{DynamicResource S_Overview_UpdateBtnSkip}" Click="OnUpdateSkipClick"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Output Control Card (Exact Android ranges: -60..-0.1 dB, 1.5..500 ms, -15..15 dB) -->
+                            <Border Grid.Column="0" Style="{StaticResource M3Card}">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,14">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource M3Chip}" Margin="0"
+                                                Padding="10,4" Content="{DynamicResource S_Overview_ResetOutput}" Click="OnResetOutputClick"/>
+                                        <TextBlock Text="{DynamicResource S_Overview_OutputCardTitle}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock x:Name="LblLimThresh" DockPanel.Dock="Right" Text="-0.10 dB" FontSize="12.5"/>
+                                        <TextBlock Text="{DynamicResource S_Overview_LimThresh}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SldLimThresh" Style="{StaticResource M3Slider}" Minimum="-60" Maximum="-0.1" Margin="0,0,0,14" ValueChanged="OnMasterSliderChanged"/>
+
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock x:Name="LblLimRel" DockPanel.Dock="Right" Text="60.00 ms" FontSize="12.5"/>
+                                        <TextBlock Text="{DynamicResource S_Overview_LimRel}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SldLimRel" Style="{StaticResource M3Slider}" Minimum="1.5" Maximum="500" Margin="0,0,0,14" ValueChanged="OnMasterSliderChanged"/>
+
+                                    <DockPanel Margin="0,0,0,2">
+                                        <TextBlock x:Name="LblPostGain" DockPanel.Dock="Right" Text="0.00 dB" FontSize="12.5"/>
+                                        <TextBlock Text="{DynamicResource S_Overview_PostGain}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                    </DockPanel>
+                                    <Slider x:Name="SldPostGain" Style="{StaticResource M3Slider}" Minimum="-15" Maximum="15" ValueChanged="OnMasterSliderChanged"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Active Signal Chain Overview Card -->
+                            <Border Grid.Column="2" Style="{StaticResource M3Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Overview_ChainTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                    <TextBlock Text="{DynamicResource S_Overview_ChainHint}" FontSize="11.5"
+                                               Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,12"/>
+                                    <WrapPanel x:Name="PanelActiveChain" Margin="0,0,0,12"/>
+                                    <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="10" Padding="12,9"
+                                            BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.8">
+                                        <TextBlock x:Name="TxtOverviewEngine" Text="{DynamicResource S_Overview_EngineWaiting}" FontSize="12"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Device Profiles Card (Android DeviceProfilesCardFragment parity) -->
+                        <Border Style="{StaticResource M3Card}" Margin="0,14,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <TextBlock Text="{DynamicResource S_Overview_DeviceProfileTitle}" FontSize="13.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="ChkAutoDeviceProfile" Style="{StaticResource M3SwitchCompact}" Margin="12,0,0,0"
+                                                  Content="{DynamicResource S_Overview_DeviceProfileAuto}" Click="OnAutoDeviceProfileToggle"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="TxtActiveDeviceProfile" Text="{DynamicResource S_Overview_DeviceProfileDetecting}" FontSize="12"
+                                               Foreground="{DynamicResource M3TextSecondary}"/>
+                                </StackPanel>
+                                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource M3FilledBtn}" Margin="0,0,8,0" Content="{DynamicResource S_Overview_SaveDeviceProfile}" Click="OnSaveDeviceProfileClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Overview_DeleteDeviceProfile}" Click="OnDeleteDeviceProfileClick"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Quick Actions & Theme Bar -->
+                        <Border Style="{StaticResource M3Card}" Margin="0,14,0,0">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource M3FilledBtn}"
+                                        Content="{DynamicResource S_Overview_OpenDevicesBtn}" VerticalAlignment="Center"
+                                        Click="OnOpenDevicesFromOverview"/>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Overview_QuickThemesTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <WrapPanel>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_Lavender}" Tag="lavender" Click="OnThemeChipClick"/>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_GreenApple}" Tag="greenapple" Click="OnThemeChipClick"/>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_Honey}" Tag="honey" Click="OnThemeChipClick"/>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_Strawberry}" Tag="strawberry" Click="OnThemeChipClick"/>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_TidalWave}" Tag="tidalwave" Click="OnThemeChipClick"/>
+                                        <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Theme_Teal}" Tag="tealturquoise" Click="OnThemeChipClick"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 2. VIEW: MULTIMODAL EQUALIZER (18 OFFICIAL PRESETS + FLEXIBLE BANDS) -->
+                <ScrollViewer x:Name="ViewEq" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="2,0,0,12">
+                            <CheckBox x:Name="ChkEq" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnEqChanged"/>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Eq_Title}" FontSize="21" FontWeight="SemiBold"/>
+                                <TextBlock Text="{DynamicResource S_Eq_Subtitle}" FontSize="12.5"
+                                           Foreground="{DynamicResource M3TextSecondary}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="255"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <UniformGrid x:Name="GridEqReadout" Columns="15" Margin="0,0,0,6"/>
+                                    <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="12" BorderBrush="{DynamicResource M3Outline}"
+                                            BorderThickness="1" ClipToBounds="True">
+                                        <Canvas x:Name="CanvasEqCurve" Height="270" Background="Transparent" Cursor="SizeNS"
+                                                SizeChanged="OnEqCanvasResized"
+                                                MouseLeftButtonDown="OnEqMouseDown"
+                                                MouseMove="OnEqMouseMove"
+                                                MouseLeftButtonUp="OnEqMouseUp"
+                                                MouseLeave="OnEqMouseUp"/>
+                                    </Border>
+                                    <UniformGrid x:Name="GridEqFreqs" Columns="15" Margin="0,6,0,6"/>
+                                    <UniformGrid x:Name="GridEqFlexFreqs" Columns="15" Margin="0,0,0,10" Visibility="Collapsed"/>
+                                    <TextBlock Text="{DynamicResource S_Eq_PresetsLabel}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,2,0,6"/>
+                                    <WrapPanel x:Name="PanelEqPresetChips"/>
+                                    <TextBlock Text="{DynamicResource S_Eq_DragHint}" FontSize="11"
+                                               Foreground="{DynamicResource M3TextSecondary}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Eq_FilterConfig}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                    <TextBlock Text="{DynamicResource S_Eq_FilterType}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbEqFilter" Margin="0,0,0,12" SelectionChanged="OnEqOptionChanged">
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterFir}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterIir4}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterIir6}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterIir8}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterIir10}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_FilterIir12}"/>
+                                    </ComboBox>
+                                    <TextBlock Text="{DynamicResource S_Eq_Interp}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbEqInterp" Margin="0,0,0,14" SelectionChanged="OnEqOptionChanged">
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_InterpPchip}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Eq_InterpAkima}"/>
+                                    </ComboBox>
+                                    <CheckBox x:Name="ChkEqFlexBands" Style="{StaticResource M3SwitchCompact}"
+                                              Content="{DynamicResource S_Eq_FlexBands}" Margin="0,0,0,10" Click="OnEqFlexBandsToggle"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,0,8" HorizontalAlignment="Stretch"
+                                            Content="{DynamicResource S_Eq_ResetFreqs}" Click="OnResetEqFreqsClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,0,14" HorizontalAlignment="Stretch"
+                                            Content="{DynamicResource S_Eq_ResetFlat}" Click="OnResetEqFlatClick"/>
+                                    <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="10" Padding="12,10"
+                                            BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6">
+                                        <TextBlock TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"
+                                                   Text="{DynamicResource S_Eq_Info}"/>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 3. VIEW: PARAMETRIC EQUALIZER (NEW - FULL ANDROID PORT) -->
+                <Grid x:Name="ViewPeq" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,0,10">
+                        <CheckBox x:Name="ChkPeq" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnPeqToggle"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_Peq_Title}" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource S_Peq_Subtitle}" FontSize="12.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Grid.Row="1" Style="{StaticResource M3Card}" Padding="14,10" Margin="0,0,0,12">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Width="260">
+                                <TextBlock Text="{DynamicResource S_Peq_Preamp}" FontSize="12" Foreground="{DynamicResource M3TextSecondary}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <Slider x:Name="SldPeqPreamp" Style="{StaticResource M3Slider}" Minimum="-30" Maximum="0" Width="130" ValueChanged="OnPeqPreampChanged"/>
+                                <TextBlock x:Name="LblPeqPreamp" Text="0.0 dB" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0" Width="54"/>
+                            </StackPanel>
+                            <WrapPanel VerticalAlignment="Center">
+                                <Button Style="{StaticResource M3FilledBtn}" Margin="0,0,6,0" Content="{DynamicResource S_Peq_AddBand}" Click="OnPeqAddBand"/>
+                                <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Peq_ImportApo}" Click="OnPeqImportApo"/>
+                                <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Peq_ExportApo}" Click="OnPeqExportApo"/>
+                                <Button x:Name="BtnPeqToggleText" Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Peq_TextEdit}" Click="OnPeqToggleText"/>
+                                <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Peq_Reset}" Click="OnPeqReset"/>
+                            </WrapPanel>
+                        </DockPanel>
+                    </Border>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="340"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}" Padding="14">
+                            <Grid>
+                                <!-- Band List + Editor -->
+                                <Grid x:Name="PanelPeqListMode">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="0" Background="{DynamicResource M3InputBg}" CornerRadius="10"
+                                            BorderBrush="{DynamicResource M3Outline}" BorderThickness="1">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <StackPanel x:Name="ListPeqBands" Margin="6"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                    <!-- Inline Band Editor -->
+                                    <Border x:Name="PanelPeqEditor" Grid.Row="1" Background="{DynamicResource M3CanvasBg}"
+                                            CornerRadius="10" BorderBrush="{DynamicResource M3Primary}" BorderThickness="1"
+                                            Padding="10" Margin="0,10,0,0" Visibility="Collapsed">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource S_Peq_EditBand}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                            <ComboBox x:Name="CmbPeqType" Margin="0,0,0,8">
+                                                <ComboBoxItem Content="{DynamicResource S_Peq_TypePk}"/>
+                                                <ComboBoxItem Content="{DynamicResource S_Peq_TypeLs}"/>
+                                                <ComboBoxItem Content="{DynamicResource S_Peq_TypeHs}"/>
+                                            </ComboBox>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="6"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{DynamicResource S_Peq_FreqHz}" FontSize="10.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                                    <TextBox x:Name="TxtPeqFreq" Padding="6,4"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{DynamicResource S_Peq_GainDb}" FontSize="10.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                                    <TextBox x:Name="TxtPeqGain" Padding="6,4"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="4">
+                                                    <TextBlock Text="{DynamicResource S_Peq_Q}" FontSize="10.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                                    <TextBox x:Name="TxtPeqQ" Padding="6,4"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Padding="10,4" Content="{DynamicResource S_Peq_Cancel}" Click="OnPeqCancelEdit"/>
+                                                <Button Style="{StaticResource M3FilledBtn}" Padding="12,5" Content="{DynamicResource S_Peq_Apply}" Click="OnPeqApplyEdit"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Text Edit Mode -->
+                                <Grid x:Name="PanelPeqTextMode" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBox x:Name="TxtPeqApoText" Grid.Row="0" TextWrapping="Wrap" AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11.5"/>
+                                    <Button Grid.Row="1" Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Peq_ApplyText}"
+                                            HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnPeqApplyText"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Peq_ChartTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="12" BorderBrush="{DynamicResource M3Outline}"
+                                        BorderThickness="1" ClipToBounds="True">
+                                    <Canvas x:Name="CanvasPeqCurve" Height="330" SizeChanged="OnPeqCanvasResized"/>
+                                </Border>
+                                <TextBlock x:Name="TxtPeqMsg" Text="" FontSize="12" Foreground="{DynamicResource M3Primary}" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 4. VIEW: AUTO DYNAMIC RANGE COMPRESSOR (EXACT -1.2..+1.2 & 4 TF MODES & 5 GRANULARITY) -->
+                <Grid x:Name="ViewCompander" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,0,14">
+                        <CheckBox x:Name="ChkCompander" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnCompanderChanged"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_Comp_Title}" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource S_Comp_Subtitle}" FontSize="12.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="280"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <UniformGrid x:Name="GridCompReadout" Columns="7" Margin="0,0,0,6"/>
+                                <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="12" BorderBrush="{DynamicResource M3Outline}"
+                                        BorderThickness="1" ClipToBounds="True">
+                                    <Canvas x:Name="CanvasCompCurve" Height="290" Background="Transparent" Cursor="SizeNS"
+                                            SizeChanged="OnCompCanvasResized"
+                                            MouseLeftButtonDown="OnCompMouseDown"
+                                            MouseMove="OnCompMouseMove"
+                                            MouseLeftButtonUp="OnCompMouseUp"
+                                            MouseLeave="OnCompMouseUp"/>
+                                </Border>
+                                <UniformGrid x:Name="GridCompFreqs" Columns="7" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Comp_Params}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                                <TextBlock Text="{DynamicResource S_Comp_Granularity}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbCompGran" Margin="0,0,0,12" SelectionChanged="OnCompanderOptionChanged">
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Gran0}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Gran1}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Gran2}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Gran3}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Gran4}"/>
+                                </ComboBox>
+                                <TextBlock Text="{DynamicResource S_Comp_Tf}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                <ComboBox x:Name="CmbCompTf" Margin="0,0,0,14" SelectionChanged="OnCompanderOptionChanged">
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Tf0}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Tf1}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Tf2}"/>
+                                    <ComboBoxItem Content="{DynamicResource S_Comp_Tf3}"/>
+                                </ComboBox>
+                                <DockPanel Margin="0,0,0,2">
+                                    <TextBlock x:Name="LblCompTc" DockPanel.Dock="Right" Text="0.22 s" FontSize="12"/>
+                                    <TextBlock Text="{DynamicResource S_Comp_TimeConst}" FontSize="12" Foreground="{DynamicResource M3TextSecondary}"/>
+                                </DockPanel>
+                                <Slider x:Name="SldCompTc" Style="{StaticResource M3Slider}" Minimum="0.06" Maximum="0.30"
+                                        Margin="0,0,0,14" ValueChanged="OnCompanderTcChanged"/>
+                                <Button Style="{StaticResource M3Chip}" Margin="0" HorizontalAlignment="Stretch"
+                                        Content="{DynamicResource S_Comp_Reset}" Click="OnCompResetClick"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 5. VIEW: ARBITRARY RESPONSE / AUTOEQ (WITH ONLINE AUTOEQ SEARCH!) -->
+                <Grid x:Name="ViewGraphicEq" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,0,12">
+                        <CheckBox x:Name="ChkGraphicEq" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnGraphicEqToggle"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_Geq_Title}" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource S_Geq_Subtitle}" FontSize="12.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Margin="0,0,0,12">
+                        <TextBlock x:Name="TxtGraphicEqMsg" DockPanel.Dock="Right" Text="" FontSize="12"
+                                   Foreground="{DynamicResource M3Primary}" VerticalAlignment="Center"/>
+                        <WrapPanel>
+                            <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Geq_AddNode}" Click="OnGeqAddNode"/>
+                            <Button x:Name="BtnToggleAutoEqSearch" Style="{StaticResource M3FilledBtn}" Margin="0,0,6,0" Content="{DynamicResource S_Geq_OnlineSearch}" Click="OnGeqToggleAutoEqMode"/>
+                            <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Geq_Import}" Click="OnImportAutoEqFile"/>
+                            <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Geq_Export}" Click="OnExportGraphicEqFile"/>
+                            <Button x:Name="BtnGeqToggleMode" Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Geq_TextEdit}" Click="OnGeqToggleMode"/>
+                            <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Geq_Reset}" Click="OnGeqReset"/>
+                        </WrapPanel>
+                    </DockPanel>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="340"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}" Padding="14">
+                            <Grid>
+                                <!-- Mode 1: Node List + Editor -->
+                                <Grid x:Name="PanelGeqNodes">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Border Grid.Row="0" Background="{DynamicResource M3InputBg}" CornerRadius="10"
+                                            BorderBrush="{DynamicResource M3Outline}" BorderThickness="1">
+                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                            <StackPanel x:Name="ListGeqNodes" Margin="6"/>
+                                        </ScrollViewer>
+                                    </Border>
+                                    <Border x:Name="PanelGeqNodeEditor" Grid.Row="1" Background="{DynamicResource M3CanvasBg}"
+                                            CornerRadius="10" BorderBrush="{DynamicResource M3Primary}" BorderThickness="1"
+                                            Padding="10" Margin="0,10,0,0" Visibility="Collapsed">
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource S_Geq_EditNode}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0">
+                                                    <TextBlock Text="{DynamicResource S_Peq_FreqHz}" FontSize="10.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                                    <TextBox x:Name="TxtGeqEditFreq" Padding="6,4"/>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2">
+                                                    <TextBlock Text="{DynamicResource S_Peq_GainDb}" FontSize="10.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                                    <TextBox x:Name="TxtGeqEditGain" Padding="6,4"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Padding="10,4" Content="{DynamicResource S_Peq_Cancel}" Click="OnGeqCancelNodeEdit"/>
+                                                <Button Style="{StaticResource M3FilledBtn}" Padding="12,5" Content="{DynamicResource S_Geq_SaveNode}" Click="OnGeqApplyNodeEdit"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Mode 2: Text Edit -->
+                                <Grid x:Name="PanelGeqText" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <TextBox x:Name="TxtGraphicEq" Grid.Row="0" TextWrapping="Wrap" AcceptsReturn="True"
+                                             VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="11.5"/>
+                                    <Button Grid.Row="1" Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Geq_ApplyText}"
+                                            HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnApplyGraphicEqText"/>
+                                </Grid>
+
+                                <!-- Mode 3: Online AutoEQ Search (Android AeqSelectorActivity parity!) -->
+                                <Grid x:Name="PanelGeqAutoEq" Visibility="Collapsed">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtAutoEqQuery" Margin="0,0,6,0" KeyDown="OnAutoEqQueryKeyDown"/>
+                                        <Button x:Name="BtnAutoEqSearch" Grid.Column="1" Style="{StaticResource M3FilledBtn}"
+                                                Padding="12,6" Content="{DynamicResource S_Geq_Search}" Click="OnAutoEqSearchClick"/>
+                                    </Grid>
+                                    <ListBox x:Name="LstAutoEqResults" Grid.Row="1" MouseDoubleClick="OnAutoEqResultDoubleClick"/>
+                                    <DockPanel Grid.Row="2" Margin="0,8,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource M3FilledBtn}" Padding="10,5"
+                                                Content="{DynamicResource S_Geq_DownloadApply}" Click="OnAutoEqApplySelectedClick"/>
+                                        <TextBlock x:Name="TxtAutoEqStatus" Text="{DynamicResource S_Geq_SearchHint}" FontSize="11.5"
+                                                   Foreground="{DynamicResource M3TextSecondary}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Geq_PreviewTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="12" BorderBrush="{DynamicResource M3Outline}"
+                                        BorderThickness="1" ClipToBounds="True">
+                                    <Canvas x:Name="CanvasGraphicEq" Height="330" SizeChanged="OnGraphicEqCanvasResized"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 6. VIEW: BASS BOOST & VACUUM TUBE -->
+                <ScrollViewer x:Name="ViewBassTube" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_BassTube_Title}" FontSize="21" FontWeight="SemiBold" Margin="2,0,0,2"/>
+                        <TextBlock Text="{DynamicResource S_BassTube_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="2,0,0,16"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource M3Surface}" CornerRadius="16"
+                                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6" ClipToBounds="True">
+                                <StackPanel>
+                                    <Border x:Name="HdrBass" Background="{DynamicResource M3Surface}" Padding="20,14">
+                                        <DockPanel>
+                                            <CheckBox x:Name="ChkBass" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnBassChanged"/>
+                                            <TextBlock Text="{DynamicResource S_Bass_CardTitle}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <StackPanel Margin="20,16,20,20">
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock x:Name="LblBassGain" DockPanel.Dock="Right" Text="5.0 dB" FontSize="13"/>
+                                            <TextBlock Text="{DynamicResource S_Bass_MaxGain}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SldBassGain" Style="{StaticResource M3Slider}" Minimum="0" Maximum="15"
+                                                Margin="0,0,0,14" ValueChanged="OnBassSliderChanged"/>
+                                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource M3TextSecondary}"
+                                                   Text="{DynamicResource S_Bass_Desc}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{DynamicResource M3Surface}" CornerRadius="16"
+                                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6" ClipToBounds="True">
+                                <StackPanel>
+                                    <Border x:Name="HdrTube" Background="{DynamicResource M3Surface}" Padding="20,14">
+                                        <DockPanel>
+                                            <CheckBox x:Name="ChkTube" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnTubeChanged"/>
+                                            <TextBlock Text="{DynamicResource S_Tube_CardTitle}" FontSize="15.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <StackPanel Margin="20,16,20,20">
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock x:Name="LblTubeDrive" DockPanel.Dock="Right" Text="2.00 dB" FontSize="13"/>
+                                            <TextBlock Text="{DynamicResource S_Tube_Pregain}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SldTubeDrive" Style="{StaticResource M3Slider}" Minimum="-3" Maximum="12"
+                                                Margin="0,0,0,14" ValueChanged="OnTubeSliderChanged"/>
+                                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource M3TextSecondary}"
+                                                   Text="{DynamicResource S_Tube_Desc}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 7. VIEW: ViPER-DDC (446 HEADPHONES + BUNDLED .VDC CHIPS) -->
+                <Grid x:Name="ViewDdc" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,0,14">
+                        <CheckBox x:Name="ChkDdc" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnDdcChanged"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_Ddc_Title}" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock Text="{DynamicResource S_Ddc_Subtitle}" FontSize="12.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="295"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock x:Name="TxtDdcDbCount" Grid.Row="0" Text="{DynamicResource S_Ddc_SearchLoading}" FontSize="12"
+                                           Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,6"/>
+                                <TextBox x:Name="TxtDdcSearch" Grid.Row="1" Margin="0,0,0,10" TextChanged="OnDdcSearchChanged"/>
+                                <ListBox x:Name="LstDdcEntries" Grid.Row="2" MouseDoubleClick="OnDdcEntryDoubleClick"/>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Ddc_CurrentFile}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <TextBox x:Name="TxtDdcPath" IsReadOnly="True" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Ddc_ApplySelected}"
+                                        HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="OnApplyDdcEntry"/>
+                                <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Ddc_BrowseLocal}" Margin="0,0,0,14"
+                                        HorizontalAlignment="Stretch" Click="OnBrowseVdc"/>
+                                <TextBlock Text="{DynamicResource S_Ddc_BundledLabel}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,6"/>
+                                <WrapPanel x:Name="PanelBundledVdcChips"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 8. VIEW: CONVOLVER (IR + WAVEFORM PREVIEW + VISUAL 6-SLIDER EDIT + PER-SR IR MAPPING) -->
+                <ScrollViewer x:Name="ViewConvolver" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="2,0,0,12">
+                            <CheckBox x:Name="ChkConvolver" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnConvolverChanged"/>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Conv_Title}" FontSize="21" FontWeight="SemiBold"/>
+                                <TextBlock Text="{DynamicResource S_Conv_Subtitle}" FontSize="12.5"
+                                           Foreground="{DynamicResource M3TextSecondary}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="320"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource M3Card}" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Conv_DefaultFileLabel}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBox x:Name="TxtIrPath" Margin="0,0,8,0"/>
+                                        <Button Grid.Column="1" Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Conv_BrowseIr}" Click="OnBrowseIr"/>
+                                    </Grid>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="{DynamicResource S_Conv_OptMode}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                            <ComboBox x:Name="CmbIrOpt" SelectionChanged="OnConvolverOptChanged">
+                                                <ComboBoxItem Content="{DynamicResource S_Conv_Opt0}"/>
+                                                <ComboBoxItem Content="{DynamicResource S_Conv_Opt1}"/>
+                                                <ComboBoxItem Content="{DynamicResource S_Conv_Opt2}"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{DynamicResource S_Conv_RawWaveEdit}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                            <TextBox x:Name="TxtIrWaveEdit" Height="34" IsReadOnly="True"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- IR Waveform Preview Canvas -->
+                                    <Border Background="{DynamicResource M3CanvasBg}" CornerRadius="10" BorderBrush="{DynamicResource M3Outline}"
+                                            BorderThickness="1" Margin="0,0,0,12" ClipToBounds="True">
+                                        <Canvas x:Name="CanvasIrWave" Height="82" SizeChanged="OnIrWaveCanvasResized"/>
+                                    </Border>
+
+                                    <!-- Visual 6-Slider Advanced Waveform Editor -->
+                                    <TextBlock Text="{DynamicResource S_Conv_WaveEditTitle}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,0,10,6">
+                                            <DockPanel><TextBlock x:Name="LblIrCutStart" DockPanel.Dock="Right" Text="-80 dB" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_CutStart}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrCutStart" Style="{StaticResource M3Slider}" Minimum="-100" Maximum="0" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <DockPanel><TextBlock x:Name="LblIrCutEnd" DockPanel.Dock="Right" Text="-100 dB" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_CutEnd}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrCutEnd" Style="{StaticResource M3Slider}" Minimum="-100" Maximum="0" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,10,6">
+                                            <DockPanel><TextBlock x:Name="LblIrShift1" DockPanel.Dock="Right" Text="0" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_Shift1}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrShift1" Style="{StaticResource M3Slider}" Minimum="-512" Maximum="512" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <DockPanel><TextBlock x:Name="LblIrShift2" DockPanel.Dock="Right" Text="0" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_Shift2}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrShift2" Style="{StaticResource M3Slider}" Minimum="-512" Maximum="512" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,10,6">
+                                            <DockPanel><TextBlock x:Name="LblIrShift3" DockPanel.Dock="Right" Text="0" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_Shift3}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrShift3" Style="{StaticResource M3Slider}" Minimum="-512" Maximum="512" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,0,6">
+                                            <DockPanel><TextBlock x:Name="LblIrShift4" DockPanel.Dock="Right" Text="0" FontSize="11"/><TextBlock Text="{DynamicResource S_Conv_Shift4}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}"/></DockPanel>
+                                            <Slider x:Name="SldIrShift4" Style="{StaticResource M3Slider}" Minimum="-512" Maximum="512" ValueChanged="OnIrWaveSliderChanged"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Conv_ApplyValidate}" Click="OnApplyIrClick"/>
+                                        <TextBlock x:Name="TxtIrInfo" Text="{DynamicResource S_Conv_StatusUnloaded}" FontSize="12" Foreground="{DynamicResource M3Primary}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource M3Card}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Conv_BundledTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <ListBox x:Name="LstBundledIr" Height="150" MouseDoubleClick="OnBundledIrDoubleClick"/>
+                                    </StackPanel>
+                                </Border>
+                                <!-- Per-Sample-Rate IR Mapping (Android ConvolverSampleRateFiles parity) -->
+                                <Border Style="{StaticResource M3Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Conv_PerSrTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="{DynamicResource S_Conv_PerSrHint}" FontSize="11" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="CmbIrSampleRate" Margin="0,0,0,8" SelectionChanged="OnIrSampleRateSelected">
+                                            <ComboBoxItem Content="44100 Hz (44.1 kHz)" Tag="44100"/>
+                                            <ComboBoxItem Content="48000 Hz (48 kHz)" Tag="48000"/>
+                                            <ComboBoxItem Content="88200 Hz (88.2 kHz)" Tag="88200"/>
+                                            <ComboBoxItem Content="96000 Hz (96 kHz)" Tag="96000"/>
+                                            <ComboBoxItem Content="192000 Hz (192 kHz)" Tag="192000"/>
+                                        </ComboBox>
+                                        <TextBox x:Name="TxtIrSrPath" IsReadOnly="True" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                                        <WrapPanel>
+                                            <Button Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Conv_PerSrAssign}" Click="OnAssignIrForRateClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Conv_PerSrClear}" Click="OnClearIrForRateClick"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 9. VIEW: LIVEPROG EEL2 IDE (47 SCRIPTS + STRUCTURED ANDROID PARAMS) -->
+                <Grid x:Name="ViewLiveprog" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="2,0,0,10">
+                        <CheckBox x:Name="ChkLiveprog" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnLiveprogToggle"/>
+                        <StackPanel>
+                            <TextBlock Text="{DynamicResource S_Live_Title}" FontSize="21" FontWeight="SemiBold"/>
+                            <TextBlock x:Name="TxtEelMeta" Text="{DynamicResource S_Live_DefaultMetaStatic}" FontSize="12.5"
+                                       Foreground="{DynamicResource M3TextSecondary}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Grid.Row="1" Style="{StaticResource M3Card}" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CmbBundledEel" Margin="0,0,10,0" SelectionChanged="OnBundledEelSelected"/>
+                            <Button Grid.Column="1" Style="{StaticResource M3Chip}" Margin="0,0,8,0" Content="{DynamicResource S_Live_OpenEel}" Click="OnBrowseEel"/>
+                            <Button Grid.Column="2" Style="{StaticResource M3FilledBtn}" Margin="0,0,14,0" Content="{DynamicResource S_Live_Reload}" Click="OnReloadLiveprogClick"/>
+                            <CheckBox x:Name="ChkEelFreeze" Grid.Column="3" Style="{StaticResource M3SwitchCompact}"
+                                      Content="{DynamicResource S_Live_Freeze}" Click="OnEelFreezeToggle"/>
+                        </Grid>
+                    </Border>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition Width="310"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*"/><RowDefinition Height="10"/><RowDefinition Height="105"/>
+                            </Grid.RowDefinitions>
+                            <TextBox x:Name="TxtEelCode" Grid.Row="0" Background="#2D2A2E" Foreground="#FCFCFA"
+                                     FontFamily="Consolas" FontSize="12.5" AcceptsReturn="True" AcceptsTab="True"
+                                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+                            <TextBox x:Name="TxtEelLog" Grid.Row="2" IsReadOnly="True"
+                                     FontFamily="Consolas" FontSize="11.5" Foreground="#78DCE8"
+                                     VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+                        </Grid>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}" Padding="14">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <Button x:Name="BtnEelRestoreDefaults" DockPanel.Dock="Right" Style="{StaticResource M3Chip}"
+                                                Margin="0" Padding="8,3" FontSize="11" Content="{DynamicResource S_Live_RestoreDefaults}" Click="OnEelRestoreDefaultsClick" Visibility="Collapsed"/>
+                                        <TextBlock Text="{DynamicResource S_Live_PropsTitle}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <StackPanel x:Name="PanelEelProps" Margin="0,0,0,12"/>
+                                    <Border Height="1" Background="{DynamicResource M3Outline}" Opacity="0.5" Margin="0,2,0,10"/>
+                                    <TextBlock Text="{DynamicResource S_Live_VmVarsTitle}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,6"/>
+                                    <StackPanel x:Name="PanelEelVars"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 10. VIEW: SOUNDSTAGE WIDENESS & CROSSFEED -->
+                <ScrollViewer x:Name="ViewSpatial" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_Spatial_Title}" FontSize="21" FontWeight="SemiBold" Margin="2,0,0,2"/>
+                        <TextBlock Text="{DynamicResource S_Spatial_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="2,0,0,16"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Background="{DynamicResource M3Surface}" CornerRadius="16"
+                                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6" ClipToBounds="True" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <Border x:Name="HdrStereo" Background="{DynamicResource M3Surface}" Padding="20,14">
+                                        <DockPanel>
+                                            <CheckBox x:Name="ChkStereoWide" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnStereoChanged"/>
+                                            <TextBlock Text="{DynamicResource S_Stereo_CardTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <StackPanel Margin="20,16,20,20">
+                                        <DockPanel Margin="0,0,0,4">
+                                            <TextBlock x:Name="LblStereoLevel" DockPanel.Dock="Right" Text="60" FontSize="13"/>
+                                            <TextBlock Text="{DynamicResource S_Stereo_Level}" FontSize="13" Foreground="{DynamicResource M3TextSecondary}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SldStereoLevel" Style="{StaticResource M3Slider}" Minimum="0" Maximum="100"
+                                                Margin="0,0,0,14" ValueChanged="OnStereoSliderChanged"/>
+                                        <TextBlock TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource M3TextSecondary}"
+                                                   Text="{DynamicResource S_Stereo_Desc}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{DynamicResource M3Surface}" CornerRadius="16"
+                                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.6" ClipToBounds="True" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <Border x:Name="HdrCrossfeed" Background="{DynamicResource M3Surface}" Padding="20,14">
+                                        <DockPanel>
+                                            <CheckBox x:Name="ChkCrossfeed" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnCrossfeedChanged"/>
+                                            <TextBlock Text="{DynamicResource S_Crossfeed_CardTitle}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <StackPanel Margin="20,16,20,20">
+                                        <TextBlock Text="{DynamicResource S_Crossfeed_ModeLabel}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                        <ComboBox x:Name="CmbCrossfeedMode" Margin="0,0,0,14" SelectionChanged="OnCrossfeedOptionChanged">
+                                            <ComboBoxItem Content="0 - BS2B Weak"/>
+                                            <ComboBoxItem Content="1 - BS2B Strong"/>
+                                            <ComboBoxItem Content="2 - Out of head (HRTF)"/>
+                                            <ComboBoxItem Content="3 - Surround 1 (HRTF)"/>
+                                            <ComboBoxItem Content="4 - Surround 2 (HRTF)"/>
+                                            <ComboBoxItem Content="5 - Joe0Bloggs Realistic surround"/>
+                                            <ComboBoxItem Content="{DynamicResource S_Crossfeed_ModeCustom}"/>
+                                        </ComboBox>
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock x:Name="LblBs2bFcut" DockPanel.Dock="Right" Text="700 Hz" FontSize="12.5"/>
+                                            <TextBlock Text="{DynamicResource S_Crossfeed_Fcut}" FontSize="12.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SldBs2bFcut" Style="{StaticResource M3Slider}" Minimum="300" Maximum="2000"
+                                                Margin="0,0,0,12" ValueChanged="OnCrossfeedSliderChanged"/>
+                                        <DockPanel Margin="0,0,0,2">
+                                            <TextBlock x:Name="LblBs2bFeed" DockPanel.Dock="Right" Text="6.0 dB" FontSize="12.5"/>
+                                            <TextBlock Text="{DynamicResource S_Crossfeed_Feed}" FontSize="12.5" Foreground="{DynamicResource M3TextSecondary}"/>
+                                        </DockPanel>
+                                        <Slider x:Name="SldBs2bFeed" Style="{StaticResource M3Slider}" Minimum="10" Maximum="150"
+                                                ValueChanged="OnCrossfeedSliderChanged"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 11. VIEW: VIRTUAL ROOM REVERB (ALL 19 OFFICIAL PRESETS + 17 PARAMS) -->
+                <ScrollViewer x:Name="ViewReverb" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <DockPanel Margin="2,0,0,14">
+                            <CheckBox x:Name="ChkReverb" DockPanel.Dock="Right" Style="{StaticResource M3Switch}" Click="OnReverbChanged"/>
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Reverb_Title}" FontSize="21" FontWeight="SemiBold"/>
+                                <TextBlock Text="{DynamicResource S_Reverb_Subtitle}" FontSize="12.5"
+                                           Foreground="{DynamicResource M3TextSecondary}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Style="{StaticResource M3Card}" Padding="18,14">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/><ColumnDefinition Width="12"/><ColumnDefinition Width="280"/><ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{DynamicResource S_Reverb_PresetsLabel}" FontSize="12.5" Foreground="{DynamicResource M3TextSecondary}" VerticalAlignment="Center"/>
+                                    <ComboBox x:Name="CmbReverbPreset" Grid.Column="2" SelectionChanged="OnReverbPresetComboChanged"/>
+                                </Grid>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,8,0" Content="{DynamicResource S_Reverb_ChipSmallRoom1}" Tag="7" Click="OnReverbPresetChipClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,8,0" Content="{DynamicResource S_Reverb_ChipSmallHall1}" Tag="1" Click="OnReverbPresetChipClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,8,0" Content="{DynamicResource S_Reverb_ChipLargeHall1}" Tag="5" Click="OnReverbPresetChipClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0,0,8,0" Content="{DynamicResource S_Reverb_ChipPlateHigh}" Tag="15" Click="OnReverbPresetChipClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Reverb_ChipLongReverb1}" Tag="17" Click="OnReverbPresetChipClick"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource M3Card}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="{DynamicResource S_Reverb_ParamsTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                                <UniformGrid x:Name="GridReverbParams" Columns="3"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- 12. VIEW: PRESETS & ZIP BACKUP/RESTORE -->
+                <Grid x:Name="ViewPresets" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="2,0,0,14">
+                        <TextBlock Text="{DynamicResource S_Presets_Title}" FontSize="21" FontWeight="SemiBold"/>
+                        <TextBlock Text="{DynamicResource S_Presets_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="320"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{DynamicResource S_Presets_SavedTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <ListBox x:Name="LstPresets" Grid.Row="1" MouseDoubleClick="OnLoadPresetClick"/>
+                                <WrapPanel Grid.Row="2" Margin="0,12,0,0">
+                                    <Button Style="{StaticResource M3FilledBtn}" Margin="0,0,8,0" Content="{DynamicResource S_Presets_LoadBtn}" Click="OnLoadPresetClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Presets_DeleteBtn}" Click="OnDeletePresetClick"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                        <StackPanel Grid.Column="2">
+                            <Border Style="{StaticResource M3Card}" Margin="0,0,0,12">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Presets_SaveCurrentTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <TextBox x:Name="TxtPresetName" Margin="0,0,0,10"/>
+                                    <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Presets_SaveBtn}" HorizontalAlignment="Stretch" Margin="0,0,0,14" Click="OnSavePresetClick"/>
+                                    <TextBlock Text="{DynamicResource S_Presets_ExternalTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Presets_ImportConf}" Margin="0,0,0,6" HorizontalAlignment="Stretch" Click="OnImportPresetClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Presets_ExportConf}" Margin="0" HorizontalAlignment="Stretch" Click="OnExportPresetClick"/>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource M3Card}">
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource S_Presets_BackupTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Presets_BackupCreate}" HorizontalAlignment="Stretch" Margin="0,0,0,8" Click="OnCreateBackupZipClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Presets_BackupRestore}" Margin="0" HorizontalAlignment="Stretch" Click="OnRestoreBackupZipClick"/>
+                                    <TextBlock x:Name="TxtBackupStatus" Text="" FontSize="11.5" Foreground="{DynamicResource M3Primary}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- 13. VIEW: WINDOWS APO DEVICES & CONVOLVER BENCHMARK -->
+                <Grid x:Name="ViewDevices" Visibility="Collapsed">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Margin="2,0,0,12">
+                        <TextBlock Text="{DynamicResource S_Devices_Title}" FontSize="21" FontWeight="SemiBold"/>
+                        <TextBlock Text="{DynamicResource S_Devices_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}"/>
+                    </StackPanel>
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                        <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Devices_RegisterDll}" Margin="0,0,8,0" Click="OnRegisterDllClick"/>
+                        <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_UnregisterDll}" Margin="0,0,8,0" Click="OnUnregisterDllClick"/>
+                        <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_RestartAudio}" Margin="0,0,8,0" Click="OnRestartAudioClick"/>
+                        <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_Refresh}" Margin="0,0,8,0" Click="OnRefreshDevicesClick"/>
+                        <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_Diagnose}" Margin="0,0,8,0" Click="OnDiagnoseClick"/>
+                        <Button x:Name="BtnRunBenchmark" Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_Benchmark}" Margin="0" Click="OnRunBenchmarkClick"/>
+                    </WrapPanel>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="360"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource M3Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{DynamicResource S_Devices_EndpointsTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <ListBox x:Name="LstAudioDevices" Grid.Row="1" Margin="0,0,0,12"/>
+                                <StackPanel Grid.Row="2" Margin="0,0,0,12">
+                                    <TextBlock Text="{DynamicResource S_Devices_ModeLabel}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                    <ComboBox x:Name="CmbApoMode">
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeAuto}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeCompMfx}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeCompEfx}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeDirMfx}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeDirEfx}"/>
+                                        <ComboBoxItem Content="{DynamicResource S_Devices_ModeDirSfx}"/>
+                                    </ComboBox>
+                                </StackPanel>
+                                <WrapPanel Grid.Row="3">
+                                    <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Devices_InstallBtn}" Margin="0,0,8,0" Click="OnInstallDeviceClick"/>
+                                    <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Devices_UninstallBtn}" Margin="0" Click="OnUninstallDeviceClick"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Border>
+                        <Border Grid.Column="2" Style="{StaticResource M3Card}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Grid.Row="0" Text="{DynamicResource S_Devices_OutputTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <TextBox x:Name="TxtDiagnose" Grid.Row="1" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5"
+                                         VerticalScrollBarVisibility="Auto" TextWrapping="Wrap"/>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <!-- 14. VIEW: ALL 9 MATERIAL YOU THEMES + LIGHT/DARK/AMOLED + AUTO UPDATE + OFFLINE WAV AUDITION -->
+                <ScrollViewer x:Name="ViewSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{DynamicResource S_Settings_Title}" FontSize="21" FontWeight="SemiBold" Margin="2,0,0,2"/>
+                        <TextBlock Text="{DynamicResource S_Settings_Subtitle}" FontSize="12.5"
+                                   Foreground="{DynamicResource M3TextSecondary}" Margin="2,0,0,16"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <!-- Language Selector Card -->
+                                <Border Style="{StaticResource M3Card}" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_LangCardTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="CmbLanguage" SelectionChanged="OnLanguageComboChanged" Margin="0,0,0,6">
+                                            <ComboBoxItem Content="跟随系统 / Follow System" Tag="auto"/>
+                                            <ComboBoxItem Content="简体中文 (Chinese Simplified)" Tag="zh-CN"/>
+                                            <ComboBoxItem Content="English" Tag="en-US"/>
+                                        </ComboBox>
+                                        <TextBlock Text="{DynamicResource S_Settings_LangHint}" FontSize="11.5"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource M3Card}" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_AppearanceTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                            <CheckBox x:Name="ChkLightMode" Style="{StaticResource M3SwitchCompact}" Content="{DynamicResource S_Settings_LightMode}" Margin="0,0,18,0" Click="OnAppearanceModeChanged"/>
+                                            <CheckBox x:Name="ChkPureBlack" Style="{StaticResource M3SwitchCompact}" Content="{DynamicResource S_Settings_PureBlack}" Click="OnAppearanceModeChanged"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_PalettesTitle}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                        <WrapPanel>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_LavenderDefault}" Tag="lavender" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_GreenAppleFull}" Tag="greenapple" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_HoneyFull}" Tag="honey" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_StrawberryFull}" Tag="strawberry" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_TealFull}" Tag="tealturquoise" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_TidalWaveFull}" Tag="tidalwave" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_YinYangFull}" Tag="yinyang" Click="OnThemeChipClick"/>
+                                            <Button Style="{StaticResource M3Chip}" Content="{DynamicResource S_Theme_YotsubaFull}" Tag="yotsuba" Click="OnThemeChipClick"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource M3Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_DataTrayTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <TextBlock x:Name="TxtDataDir" Text="" FontSize="12"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{DynamicResource S_Settings_TrayHint}" FontSize="11.5"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource M3Card}" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,10">
+                                            <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,3"
+                                                    Background="{DynamicResource M3CanvasBg}"
+                                                    BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.8">
+                                                <TextBlock x:Name="TxtCurrentVersion" Text="v1.0.0" FontSize="11.5"
+                                                           Foreground="{DynamicResource M3TextSecondary}"/>
+                                            </Border>
+                                            <TextBlock Text="{DynamicResource S_Settings_UpdateTitle}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <CheckBox x:Name="ChkAutoUpdate" Style="{StaticResource M3SwitchCompact}"
+                                                  Content="{DynamicResource S_Settings_AutoUpdate}" Margin="0,0,0,12" Click="OnAutoUpdateToggle"/>
+                                        <TextBlock Text="{DynamicResource S_Settings_FeedLabel}" FontSize="11.5"
+                                                   Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtUpdateFeedUrl" Margin="0,0,6,0" ToolTip="{DynamicResource S_Settings_FeedTooltip}"/>
+                                            <Button Grid.Column="1" Style="{StaticResource M3Chip}" Margin="0,0,6,0" Content="{DynamicResource S_Settings_BrowseLocal}" Click="OnBrowseUpdateFeedClick"/>
+                                            <Button Grid.Column="2" Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Settings_Save}" Click="OnSaveUpdateFeedClick"/>
+                                        </Grid>
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button x:Name="BtnCheckUpdateNow" Style="{StaticResource M3FilledBtn}"
+                                                    Margin="0,0,8,0" Content="{DynamicResource S_Settings_CheckNow}" Click="OnCheckUpdateNowClick"/>
+                                            <Button x:Name="BtnResetUpdatePrefs" Style="{StaticResource M3Chip}"
+                                                    Margin="0" Content="{DynamicResource S_Settings_ResetUpdatePrefs}" Click="OnResetUpdatePrefsClick"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="TxtUpdateStatus" Text="" FontSize="12"
+                                                   Foreground="{DynamicResource M3Primary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource M3Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_WavTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                                        <TextBlock Text="{DynamicResource S_Settings_WavSubtitle}" FontSize="12"
+                                                   Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,14" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{DynamicResource S_Settings_WavIn}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                        <Grid Margin="0,0,0,12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtWavIn" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="1" Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Settings_Browse}" Click="OnBrowseWavIn"/>
+                                        </Grid>
+                                        <TextBlock Text="{DynamicResource S_Settings_WavOut}" FontSize="11.5" Foreground="{DynamicResource M3TextSecondary}" Margin="0,0,0,4"/>
+                                        <Grid Margin="0,0,0,14">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="TxtWavOut" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="1" Style="{StaticResource M3Chip}" Margin="0" Content="{DynamicResource S_Settings_Browse}" Click="OnBrowseWavOut"/>
+                                        </Grid>
+                                        <Button Style="{StaticResource M3FilledBtn}" Content="{DynamicResource S_Settings_RenderWav}" HorizontalAlignment="Left" Click="OnProcessWavClick"/>
+                                        <TextBlock x:Name="TxtWavStatus" Text="" FontSize="12" Foreground="{DynamicResource M3Primary}"
+                                                   Margin="0,10,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
+
+        <!-- ROW 2: COMPACT DESKTOP STATUS BAR -->
+        <Border Grid.Row="2" Background="{DynamicResource M3BottomBar}"
+                BorderBrush="{DynamicResource M3Outline}" BorderThickness="0,1,0,0"
+                Padding="16,0">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                    <TextBlock x:Name="TxtStatusEngine" Text="{DynamicResource S_Status_EngineUnregistered}" FontSize="11"
+                               Foreground="{DynamicResource M3TextSecondary}"/>
+                    <TextBlock Text="  ·  " FontSize="11" Foreground="{DynamicResource M3Outline}"/>
+                    <TextBlock x:Name="TxtStatusActiveCount" Text="" FontSize="11"
+                               Foreground="{DynamicResource M3TextSecondary}"/>
+                </StackPanel>
+                <TextBlock x:Name="TxtFooter" Text="{DynamicResource S_Footer_Ready}" FontSize="11"
+                           Foreground="{DynamicResource M3TextSecondary}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

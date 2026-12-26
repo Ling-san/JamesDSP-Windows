@@ -1,0 +1,9 @@
+LIBRARY libjamesdsp_ui
+EXPORTS
+    jdsp_ui_ipc_struct_size
+    jdsp_ui_compute_eq_response
+    jdsp_ui_compute_iir_response
+    jdsp_ui_compute_comp_response
+    jdsp_ui_inspect_ir
+    jdsp_ui_validate_liveprog
+    jdsp_ui_process_wav
