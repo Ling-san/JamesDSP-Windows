@@ -2,7 +2,7 @@
 
 > Native system-wide Windows 10/11 Audio Processing Object (APO) powered by the full `libjamesdsp` C DSP core and a Material You desktop-adaptive .NET 10 WPF console.
 
-**English** | [简体中文](README.zh-CN.md)
+**English** | [简体中文](README.zh-CN.md) | [Changelog](CHANGELOG.md)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4?logo=windows&logoColor=white)](https://github.com/Ling-san/JamesDSP-Windows/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -112,7 +112,7 @@ Every build runs both test suites in an isolated `JAMESDSP_DATA_DIR` temp direct
 | `native/apo/` | 64-bit `JamesDSPAPO.dll` COM server (`EFX` / `MFX` / `SFX`) |
 | `native/ui_bridge/` | `libjamesdsp_ui.dll` P/Invoke bridge for curves, IR waveforms, EEL2 validation, WAV preview |
 | `native/tests/` | `apo_test_harness.cpp` native COM & DSP verification suite |
-| `src/JamesDSP.Core/` | Shared C# core (config, IPC, AutoEQ, PEQ, DDC DB, `AssetStaging`, `UpdateManager`, device profiles) |
+| `src/JamesDSP.Core/` | Shared C# core (config, IPC, AutoEQ, PEQ, DDC DB, `AssetStaging`, `FeedbackHelper`, `UpdateManager`, device profiles) |
 | `src/JamesDSP.Configurator/` | Elevated CLI tool for DLL registration, endpoint installation (`--mode auto`), diagnostics, and rollback |
 | `src/JamesDSP.App/` | Material You desktop-adaptive .NET 10 WPF application (`Localization/` EN/ZH XAML dictionaries) |
 | `tests/JamesDSP.Core.Tests/` | C# unit, ABI, localization parity, and cross-layer 44.1/48 kHz WAV test suite |
@@ -120,6 +120,8 @@ Every build runs both test suites in an isolated `JAMESDSP_DATA_DIR` temp direct
 | `third_party/libjamesdsp/` | Upstream `libjamesdsp` C DSP core and GPL-3.0 license |
 | `installer/` | Inno Setup 6 script (`JamesDSP.iss`), localization, and app icon |
 | `build.ps1` / `build_installer.ps1` | End-to-end build, test, portable staging, installer compilation, and `latest.json` manifest generator |
+| `.github/ISSUE_TEMPLATE/` | Bilingual EN/ZH GitHub Issue Forms (`bug_report.yml`, `feature_request.yml`, `config.yml`) |
+| `CHANGELOG.md` | Release history and notable changes for each version |
 
 ---
 

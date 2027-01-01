@@ -2,7 +2,7 @@
 
 > 原生 Windows 10/11 全局音频处理引擎（APO COM DLL）+ 完整 `libjamesdsp` C 核心（全部 13 模块）+ Material You 桌面自适应 .NET 10 WPF 控制台。
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [更新日志](CHANGELOG.md)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D4?logo=windows&logoColor=white)](https://github.com/Ling-san/JamesDSP-Windows/releases/latest)
 [![.NET](https://img.shields.io/badge/.NET-10.0%20WPF-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
@@ -112,7 +112,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_installer.ps1
 | `native/apo/` | 64 位 `JamesDSPAPO.dll` COM 服务端（`EFX` / `MFX` / `SFX`） |
 | `native/ui_bridge/` | `libjamesdsp_ui.dll` P/Invoke 桥接库（曲线、IR 波形、EEL2 校验、WAV 渲染） |
 | `native/tests/` | `apo_test_harness.cpp` 原生 COM 与 DSP 自动化测试 |
-| `src/JamesDSP.Core/` | C# 核心库（配置、IPC、AutoEQ、PEQ、DDC 库、`AssetStaging`、`UpdateManager`、设备配置） |
+| `src/JamesDSP.Core/` | C# 核心库（配置、IPC、AutoEQ、PEQ、DDC 库、`AssetStaging`、`FeedbackHelper`、`UpdateManager`、设备配置） |
 | `src/JamesDSP.Configurator/` | 提权命令行工具（DLL 注册、设备挂载 `--mode auto`、诊断、备份还原） |
 | `src/JamesDSP.App/` | Material You 桌面自适应 .NET 10 WPF 应用（含 `Localization/` 中英双语资源） |
 | `tests/JamesDSP.Core.Tests/` | C# 单元测试、ABI 校验、双语键校验及 44.1/48 kHz 跨层 WAV 音频测试 |
@@ -120,6 +120,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_installer.ps1
 | `third_party/libjamesdsp/` | 上游 `libjamesdsp` C 核心源码与 GPL-3.0 许可证 |
 | `installer/` | Inno Setup 6 安装脚本（`JamesDSP.iss`）、语言文件与应用图标 |
 | `build.ps1` / `build_installer.ps1` | 一键编译、测试、便携包打包、安装包生成与 `latest.json` 清单生成脚本 |
+| `.github/ISSUE_TEMPLATE/` | 中英双语 GitHub Issue 表单模板（`bug_report.yml`、`feature_request.yml`、`config.yml`） |
+| `CHANGELOG.md` | 各版本完整更新日志与修复记录 |
 
 ---
 
