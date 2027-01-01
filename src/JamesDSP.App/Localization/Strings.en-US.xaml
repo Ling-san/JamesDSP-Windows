@@ -5,8 +5,10 @@
     <!-- App & Tray -->
     <sys:String x:Key="S_App_CrashTitle">JamesDSP for Windows Error</sys:String>
     <sys:String x:Key="S_App_CrashMessage">An unhandled exception occurred. Details have been written to:&#x0a;{0}&#x0a;&#x0a;{1}</sys:String>
+    <sys:String x:Key="S_App_CrashReportPrompt">Open GitHub to report this error now? (Sanitized environment info will be pre-filled)</sys:String>
     <sys:String x:Key="S_Tray_Open">Open Console</sys:String>
     <sys:String x:Key="S_Tray_TogglePower">Toggle Master DSP</sys:String>
+    <sys:String x:Key="S_Tray_Feedback">Feedback &amp; Bug Reports (GitHub)</sys:String>
     <sys:String x:Key="S_Tray_Exit">Exit</sys:String>
 
     <!-- Top Toolbar -->
@@ -18,10 +20,17 @@
     <sys:String x:Key="S_Top_UpdateBadgeVer">Update v{0}</sys:String>
     <sys:String x:Key="S_Top_UpdateBadgeTooltip">A new version is available. Click to view details.</sys:String>
     <sys:String x:Key="S_Top_QuickPresetPlaceholder">Quick preset...</sys:String>
+    <sys:String x:Key="S_Top_QuickPresetManage">+ Save / Manage Presets...</sys:String>
     <sys:String x:Key="S_Top_QuickPresetTooltip">Quickly switch saved presets</sys:String>
     <sys:String x:Key="S_Top_ResetAll">Reset</sys:String>
     <sys:String x:Key="S_Top_ResetAllTooltip">Reset all DSP parameters to factory defaults</sys:String>
     <sys:String x:Key="S_Top_LangTooltip">Switch UI language (EN / 中)</sys:String>
+    <sys:String x:Key="S_Top_Feedback">Feedback</sys:String>
+    <sys:String x:Key="S_Top_FeedbackTooltip">Report a bug or send feedback on GitHub</sys:String>
+    <sys:String x:Key="S_Top_FeedbackReportBug">Report a Bug / Crash (GitHub)</sys:String>
+    <sys:String x:Key="S_Top_FeedbackSuggest">Suggest a Feature / Feedback</sys:String>
+    <sys:String x:Key="S_Top_FeedbackCopyDiag">Copy Sanitized Diagnostics</sys:String>
+    <sys:String x:Key="S_Top_FeedbackOpenIssues">Open GitHub Issues</sys:String>
     <sys:String x:Key="S_Top_ApoPillTooltip">Open Windows APO Devices</sys:String>
     <sys:String x:Key="S_Top_ApoUnregistered">Not Installed</sys:String>
     <sys:String x:Key="S_Top_ApoReady">APO Ready</sys:String>
@@ -72,6 +81,9 @@
     <sys:String x:Key="S_Footer_OutputReset">Output control reset to defaults</sys:String>
     <sys:String x:Key="S_Footer_PresetLoaded">Loaded preset: {0}</sys:String>
     <sys:String x:Key="S_Footer_PresetSaved">Saved preset: {0}</sys:String>
+    <sys:String x:Key="S_Footer_PresetSaveEmpty">Enter a preset name first</sys:String>
+    <sys:String x:Key="S_Footer_FeedbackOpened">Opened GitHub feedback page in browser</sys:String>
+    <sys:String x:Key="S_Footer_DiagCopied">Copied sanitized diagnostics to clipboard</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileSwitched">Switched to device profile: {0}</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileAutoOn">Device profile auto-switching enabled</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileAutoOff">Device profile auto-switching disabled</sys:String>
@@ -469,6 +481,14 @@
     <sys:String x:Key="S_Settings_DataTrayTitle">Data Directory &amp; System Tray</sys:String>
     <sys:String x:Key="S_Settings_DataDir">Data folder: {0}</sys:String>
     <sys:String x:Key="S_Settings_TrayHint">Closing the window minimizes to the system tray. Right-click the tray icon to toggle DSP or exit.</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackTitle">Feedback &amp; Bug Reports (GitHub)</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackDesc">Found a bug, crash, or have a feature idea? Open a GitHub Issue with sanitized environment diagnostics pre-filled.</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackReportBug">Report Bug</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackSuggest">Suggest Feature</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackCopyDiag">Copy Diagnostics</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackOpenIssues">Open Issues</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackDiagCopied">Copied sanitized diagnostics (user path scrubbed).</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackClipboardFail">Failed to copy to clipboard: {0}</sys:String>
     <sys:String x:Key="S_Settings_UpdateTitle">Software Updates (Auto-Check)</sys:String>
     <sys:String x:Key="S_Settings_CurrentVersion">Version v{0}</sys:String>
     <sys:String x:Key="S_Settings_AutoUpdate">Check for updates on startup</sys:String>

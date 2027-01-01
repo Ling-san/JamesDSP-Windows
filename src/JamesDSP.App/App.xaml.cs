@@ -23,11 +23,28 @@ public partial class App : System.Windows.Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         WriteCrashLog("DispatcherUnhandledException", e.Exception);
-        MessageBox.Show(
-            Loc.F("S_App_CrashMessage", GetCrashLogPath(), e.Exception.Message),
+        string message = Loc.F("S_App_CrashMessage", GetCrashLogPath(), e.Exception.Message)
+            + "\n\n" + Loc.T("S_App_CrashReportPrompt");
+        var choice = MessageBox.Show(
+            message,
             Loc.T("S_App_CrashTitle"),
-            MessageBoxButton.OK,
+            MessageBoxButton.YesNo,
             MessageBoxImage.Error);
+        if (choice == MessageBoxResult.Yes)
+        {
+            try
+            {
+                string url = FeedbackHelper.BuildCrashReportUrl(UpdateManager.GetCurrentAppVersion(), e.Exception);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url)
+                {
+                    UseShellExecute = true
+                });
+            }
+            catch
+            {
+                // Avoid throwing while launching browser from crash handler
+            }
+        }
         e.Handled = true;
         Shutdown(1);
     }

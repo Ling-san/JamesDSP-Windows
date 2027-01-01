@@ -74,18 +74,19 @@ if (-not (Test-Path $ReleaseDir)) { New-Item -ItemType Directory -Force -Path $R
 if ($LASTEXITCODE -ne 0) { throw "ISCC compilation failed with exit code $LASTEXITCODE" }
 
 # 7. Emit latest.json update manifest (UTF-8 without BOM) & summary
-$setupExe = Join-Path $ReleaseDir "JamesDSP_Windows_Setup_1.0.0_x64.exe"
+$AppVersion = "1.1.0"
+$setupExe = Join-Path $ReleaseDir "JamesDSP_Windows_Setup_${AppVersion}_x64.exe"
 if (-not (Test-Path $setupExe)) { throw "Expected installer not found: $setupExe" }
 $item = Get-Item $setupExe
 $hash = (Get-FileHash -Path $setupExe -Algorithm SHA256).Hash
 $manifestPath = Join-Path $ReleaseDir "latest.json"
 $manifestObj = [ordered]@{
-    version      = "1.0.0"
-    tag_name     = "v1.0.0"
-    name         = "JamesDSP for Windows 1.0.0"
+    version      = $AppVersion
+    tag_name     = "v$AppVersion"
+    name         = "JamesDSP for Windows $AppVersion"
     published_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    notes        = "JamesDSP for Windows 1.0.0: Native Windows APO engine (auto-probing CompositeFX/Direct), all 13 DSP modules, 47 Liveprog scripts / 6 IRs / 446 DDC profiles, bilingual EN/ZH Material 3 desktop UI, and built-in GitHub Releases auto-updater."
-    html_url     = "https://github.com/Ling-san/JamesDSP-Windows/releases/tag/v1.0.0"
+    notes        = "JamesDSP for Windows ${AppVersion}: Automatic preset/reverb/EQ/Liveprog/IR selection sync across the UI, built-in GitHub Feedback & Bug Report entry points with sanitized diagnostics, bilingual Issue Templates, and native APO v1.1."
+    html_url     = "https://github.com/Ling-san/JamesDSP-Windows/releases/tag/v$AppVersion"
     download_url = $item.Name
     sha256       = $hash.ToLowerInvariant()
     size_bytes   = [int64]$item.Length

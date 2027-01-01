@@ -367,13 +367,14 @@ internal static class Program
                   UiPreferencesManager.ResolveEffectiveLanguage("unknown", new CultureInfo("zh-Hans")) == "zh-CN",
                 "UiPreferencesManager.ResolveEffectiveLanguage handles explicit overrides and auto culture");
 
-            var savedPrefs = new UiPreferences { Language = "en-US" };
+            var savedPrefs = new UiPreferences { Language = "en-US", ActivePresetName = "  Night Listening  " };
             UiPreferencesManager.Save(savedPrefs);
             var loadedPrefs = UiPreferencesManager.Load();
             Check(File.Exists(JamesDspPaths.UiSettingsPath) &&
                   loadedPrefs.Language == "en-US" &&
+                  loadedPrefs.ActivePresetName == "Night Listening" &&
                   !File.Exists(JamesDspPaths.UiSettingsPath + ".tmp"),
-                "UiPreferencesManager Save/Load round-trips atomically without leaving .tmp");
+                "UiPreferencesManager Save/Load round-trips Language and ActivePresetName atomically without leaving .tmp");
 
             File.WriteAllText(JamesDspPaths.UiSettingsPath, "{ invalid json !!!");
             var corruptPrefs = UiPreferencesManager.Load();
@@ -466,7 +467,9 @@ internal static class Program
                 Path.Combine(root, "src", "JamesDSP.Core", "AutoEqParser.cs"),
                 Path.Combine(root, "src", "JamesDSP.Core", "AudioDeviceInspector.cs"),
                 Path.Combine(root, "src", "JamesDSP.Core", "UpdateManager.cs"),
-                Path.Combine(root, "src", "JamesDSP.Core", "AssetStaging.cs")
+                Path.Combine(root, "src", "JamesDSP.Core", "AssetStaging.cs"),
+                Path.Combine(root, "src", "JamesDSP.Core", "FeedbackHelper.cs"),
+                Path.Combine(root, "src", "JamesDSP.Core", "PresetManager.cs")
             ];
             var filesWithCjk = coreNoCjkFiles.Where(f => cjkRx.IsMatch(File.ReadAllText(f))).Select(Path.GetFileName).ToList();
             Check(filesWithCjk.Count == 0,
@@ -474,6 +477,9 @@ internal static class Program
 
             // 15. AssetStaging unit tests
             RunAssetStagingTests(tempDir);
+
+            // 15b. Preset Matching & FeedbackHelper unit tests (v1.1.0)
+            RunPresetMatchingAndFeedbackTests(tempDir);
 
             // 16. Full Cross-Layer C# DspConfigModel -> ToConfString -> NativeUiBridge.ProcessWav Audio Matrix (44.1 kHz & 48 kHz)
             RunCrossLayerAudioMatrix(root, tempDir);
@@ -485,6 +491,146 @@ internal static class Program
 
         Console.WriteLine($"\nSummary: {_passed}/{_passed + _failed} C# checks passed.");
         return _failed == 0 ? 0 : 1;
+    }
+
+    private static void RunPresetMatchingAndFeedbackTests(string tempDir)
+    {
+        // All 19 official reverb presets match back cleanly and return -1 when modified
+        var revCfg = new DspConfigModel();
+        bool allReverbMatch = true;
+        foreach (var rp in DspConfigModel.OfficialReverbPresets)
+        {
+            revCfg.ApplyReverbPreset(rp.Index);
+            if (revCfg.FindMatchingReverbPresetIndex() != rp.Index)
+            {
+                allReverbMatch = false;
+                break;
+            }
+        }
+        revCfg.ApplyReverbPreset(1);
+        revCfg.ReverbDecay += 0.25f;
+        Check(allReverbMatch && revCfg.FindMatchingReverbPresetIndex() == -1,
+            "DspConfigModel.FindMatchingReverbPresetIndex matches all 19 official presets and returns -1 when modified");
+
+        // All 18 official EQ presets match back cleanly and return null when customized
+        var eqCfg = new DspConfigModel();
+        bool allEqMatch = true;
+        foreach (var ep in DspConfigModel.OfficialEqPresets)
+        {
+            eqCfg.SetToneEq(DspConfigModel.DefaultEqFreqs, ep.Gains15);
+            if (eqCfg.FindMatchingEqPresetName() != ep.Name)
+            {
+                allEqMatch = false;
+                break;
+            }
+        }
+        double[] customGains = [1.5, 0, -2.0, 0, 3.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+        eqCfg.SetToneEq(DspConfigModel.DefaultEqFreqs, customGains);
+        Check(allEqMatch && eqCfg.FindMatchingEqPresetName() == null,
+            "DspConfigModel.FindMatchingEqPresetName matches all 18 official EQ presets and returns null when customized");
+
+        // PresetManager.FindMatchingPreset tests
+        string presetDir = Path.Combine(tempDir, "presets_match_test");
+        var pm = new PresetManager(presetDir);
+        var cfgA = new DspConfigModel { BassEnable = true, BassMaxGain = 7.5f, MasterPostGain = -1.5f };
+        var cfgB = new DspConfigModel { TubeEnable = true, TubePregain = 300f };
+        pm.SavePreset("Alpha", cfgA);
+        pm.SavePreset("Beta", cfgA);
+        pm.SavePreset("Gamma", cfgB);
+
+        var prefMatch = pm.FindMatchingPreset(cfgA, preferredName: "beta");
+        var nonPrefMatch = pm.FindMatchingPreset(cfgB, preferredName: "Alpha");
+        var cfgDiverged = cfgA.Clone();
+        cfgDiverged.BassMaxGain = 9.0f;
+        var noMatch = pm.FindMatchingPreset(cfgDiverged, preferredName: "Alpha");
+
+        // Overwrite Beta with a different config to confirm cache invalidation on SavePreset
+        pm.SavePreset("Beta", cfgDiverged);
+        var updatedMatch = pm.FindMatchingPreset(cfgDiverged, preferredName: "Beta");
+        var betaPath = Path.Combine(presetDir, "Beta.conf");
+        pm.DeletePreset(betaPath);
+        var deletedMatch = pm.FindMatchingPreset(cfgDiverged, preferredName: "Beta");
+
+        bool emptyThrew = false;
+        try { pm.SavePreset("   ", cfgA); }
+        catch (ArgumentException) { emptyThrew = true; }
+
+        Check(prefMatch?.Name == "Beta" &&
+              nonPrefMatch?.Name == "Gamma" &&
+              noMatch == null &&
+              updatedMatch?.Name == "Beta" &&
+              deletedMatch == null &&
+              emptyThrew,
+            "PresetManager.FindMatchingPreset resolves preferred, non-preferred, diverged=null, cache invalidation on Save/Delete, and rejects empty name");
+
+        // FeedbackHelper.SanitizeForPublicDiagnostics (backslash, forward-slash, UNC, admin share, URL preservation)
+        string dirty = "File: C:\\Users\\SecretName\\Desktop\\foo.wav\x00\x07\nLine2\tOK";
+        string clean = FeedbackHelper.SanitizeForPublicDiagnostics(dirty);
+        string fwdDirty = "C:/Users/SecretName/Desktop/foo.wav";
+        string uncDirty = @"\\PC01\Users\SecretName\file.wav";
+        string uncAdminDirty = @"\\PC01\C$\Users\SecretName\file.wav";
+        string webUrl = "https://example.com/users/alice";
+        Check(clean == "File: C:\\Users\\<user>\\Desktop\\foo.wav\nLine2\tOK" &&
+              FeedbackHelper.SanitizeForPublicDiagnostics(fwdDirty) == "C:/Users/<user>/Desktop/foo.wav" &&
+              FeedbackHelper.SanitizeForPublicDiagnostics(uncDirty) == @"\\PC01\Users\<user>\file.wav" &&
+              FeedbackHelper.SanitizeForPublicDiagnostics(uncAdminDirty) == @"\\PC01\C$\Users\<user>\file.wav" &&
+              FeedbackHelper.SanitizeForPublicDiagnostics(webUrl) == webUrl,
+            "FeedbackHelper.SanitizeForPublicDiagnostics scrubs backslash/forward-slash/UNC/admin-share paths, control chars, and preserves web URLs");
+
+        // FeedbackHelper.BuildDiagnosticsMarkdown
+        var diag = new FeedbackDiagnostics(
+            AppVersion: "1.1.0",
+            OsVersion: "Microsoft Windows NT 10.0.26100.0",
+            UiLanguage: "en-US",
+            ApoLive: true,
+            DllRegistered: true,
+            SampleRate: 48000,
+            Channels: 2,
+            LastProcessUs: 120,
+            InstalledMode: "composite-mfx",
+            ActiveModulesSummary: "MultimodalEQ, Reverb",
+            DefaultEndpointName: @"Headphones C:\Users\SecretName\Device");
+        string md = FeedbackHelper.BuildDiagnosticsMarkdown(diag);
+        Check(md.Contains("v1.1.0") &&
+              md.Contains("Microsoft Windows NT 10.0.26100.0") &&
+              md.Contains("Live") &&
+              md.Contains("48000 Hz / 2ch / 120 us") &&
+              md.Contains("MultimodalEQ, Reverb") &&
+              !md.Contains("SecretName", StringComparison.OrdinalIgnoreCase),
+            "FeedbackHelper.BuildDiagnosticsMarkdown includes telemetry & active modules without leaking username");
+
+        // FeedbackHelper.BuildGitHubIssueUrl
+        string bugUrl = FeedbackHelper.BuildGitHubIssueUrl(FeedbackKind.BugReport, diag, "Audio glitch", @"Path C:\Users\SecretName\test.wav");
+        string featUrl = FeedbackHelper.BuildGitHubIssueUrl(FeedbackKind.FeatureSuggestion, diag, "Darker theme", "Add OLED option");
+        string genUrl = FeedbackHelper.BuildGitHubIssueUrl(FeedbackKind.General, diag);
+        string hugeInput = new string('中', 1200) + new string('A', 2000);
+        string hugeUrl = FeedbackHelper.BuildGitHubIssueUrl(FeedbackKind.BugReport, diag, hugeInput, hugeInput);
+        Check(bugUrl.StartsWith("https://github.com/Ling-san/JamesDSP-Windows/issues/new?template=bug_report.yml", StringComparison.Ordinal) &&
+              bugUrl.Contains("labels=bug") &&
+              !bugUrl.Contains("SecretName", StringComparison.OrdinalIgnoreCase) &&
+              featUrl.StartsWith("https://github.com/Ling-san/JamesDSP-Windows/issues/new?template=feature_request.yml", StringComparison.Ordinal) &&
+              featUrl.Contains("labels=enhancement") &&
+              genUrl == FeedbackHelper.NewIssueChooseUrl &&
+              hugeUrl.Length <= 1900 &&
+              Uri.TryCreate(hugeUrl, UriKind.Absolute, out _),
+            $"FeedbackHelper.BuildGitHubIssueUrl produces valid template URLs and clamps huge inputs (len={hugeUrl.Length})");
+
+        // FeedbackHelper.BuildCrashReportUrl
+        Exception crashEx;
+        try
+        {
+            throw new InvalidOperationException(@"Cannot read C:\Users\SecretName\Documents\ir.wav");
+        }
+        catch (Exception ex)
+        {
+            crashEx = ex;
+        }
+        string crashUrl = FeedbackHelper.BuildCrashReportUrl("1.1.0", crashEx);
+        Check(crashUrl.StartsWith("https://github.com/Ling-san/JamesDSP-Windows/issues/new?template=bug_report.yml", StringComparison.Ordinal) &&
+              crashUrl.Contains("%5BCrash%5D") &&
+              !crashUrl.Contains("SecretName", StringComparison.OrdinalIgnoreCase) &&
+              crashUrl.Length <= 1900,
+            $"FeedbackHelper.BuildCrashReportUrl builds sanitized crash report URL (len={crashUrl.Length})");
     }
 
     private static void RunAssetStagingTests(string tempDir)

@@ -5,8 +5,10 @@
     <!-- App & Tray -->
     <sys:String x:Key="S_App_CrashTitle">JamesDSP for Windows 启动/运行错误</sys:String>
     <sys:String x:Key="S_App_CrashMessage">程序遇到未处理的异常，详情已写入日志：&#x0a;{0}&#x0a;&#x0a;{1}</sys:String>
+    <sys:String x:Key="S_App_CrashReportPrompt">是否立即打开 GitHub 提交此报错？（将自动附带脱敏环境信息）</sys:String>
     <sys:String x:Key="S_Tray_Open">打开控制台</sys:String>
     <sys:String x:Key="S_Tray_TogglePower">切换主音效开关</sys:String>
+    <sys:String x:Key="S_Tray_Feedback">反馈与报错 (GitHub)</sys:String>
     <sys:String x:Key="S_Tray_Exit">退出</sys:String>
 
     <!-- Top Toolbar -->
@@ -18,10 +20,17 @@
     <sys:String x:Key="S_Top_UpdateBadgeVer">有新版本 v{0}</sys:String>
     <sys:String x:Key="S_Top_UpdateBadgeTooltip">发现可用新版本，点击查看详情并选择是否更新</sys:String>
     <sys:String x:Key="S_Top_QuickPresetPlaceholder">快速切换预设...</sys:String>
+    <sys:String x:Key="S_Top_QuickPresetManage">＋ 保存 / 管理预设...</sys:String>
     <sys:String x:Key="S_Top_QuickPresetTooltip">快速切换已保存预设</sys:String>
     <sys:String x:Key="S_Top_ResetAll">重置默认</sys:String>
     <sys:String x:Key="S_Top_ResetAllTooltip">将所有音效恢复为出厂默认值</sys:String>
     <sys:String x:Key="S_Top_LangTooltip">快速切换界面语言 (中 / EN)</sys:String>
+    <sys:String x:Key="S_Top_Feedback">反馈</sys:String>
+    <sys:String x:Key="S_Top_FeedbackTooltip">向 GitHub 反馈 Bug 或提出建议</sys:String>
+    <sys:String x:Key="S_Top_FeedbackReportBug">报告 Bug / 崩溃 (GitHub)</sys:String>
+    <sys:String x:Key="S_Top_FeedbackSuggest">功能建议 / 使用反馈</sys:String>
+    <sys:String x:Key="S_Top_FeedbackCopyDiag">复制脱敏诊断信息</sys:String>
+    <sys:String x:Key="S_Top_FeedbackOpenIssues">打开 GitHub Issues</sys:String>
     <sys:String x:Key="S_Top_ApoPillTooltip">点击打开 Windows APO 设备管理</sys:String>
     <sys:String x:Key="S_Top_ApoUnregistered">未注册</sys:String>
     <sys:String x:Key="S_Top_ApoReady">APO 就绪</sys:String>
@@ -72,6 +81,9 @@
     <sys:String x:Key="S_Footer_OutputReset">已重置输出控制参数</sys:String>
     <sys:String x:Key="S_Footer_PresetLoaded">已加载预设：{0}</sys:String>
     <sys:String x:Key="S_Footer_PresetSaved">已保存预设：{0}</sys:String>
+    <sys:String x:Key="S_Footer_PresetSaveEmpty">请输入预设名称</sys:String>
+    <sys:String x:Key="S_Footer_FeedbackOpened">已在浏览器中打开 GitHub 反馈页面</sys:String>
+    <sys:String x:Key="S_Footer_DiagCopied">已复制脱敏诊断信息到剪贴板</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileSwitched">已自动切换至设备配置：{0}</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileAutoOn">已开启设备自动切换配置</sys:String>
     <sys:String x:Key="S_Footer_DeviceProfileAutoOff">已关闭设备自动切换配置</sys:String>
@@ -469,6 +481,14 @@
     <sys:String x:Key="S_Settings_DataTrayTitle">数据目录与系统托盘</sys:String>
     <sys:String x:Key="S_Settings_DataDir">配置目录：{0}</sys:String>
     <sys:String x:Key="S_Settings_TrayHint">关闭窗口将最小化至系统托盘；右键托盘图标可快速切换主开关或彻底退出。</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackTitle">问题反馈与建议 (GitHub)</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackDesc">遇到 Bug、崩溃或有新功能想法？可直接跳转到 GitHub 提交 Issue，并自动附带脱敏后的环境诊断信息。</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackReportBug">报告 Bug</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackSuggest">功能建议</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackCopyDiag">复制诊断信息</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackOpenIssues">打开 Issues</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackDiagCopied">已复制脱敏诊断信息（不包含用户名路径）。</sys:String>
+    <sys:String x:Key="S_Settings_FeedbackClipboardFail">无法写入剪贴板：{0}</sys:String>
     <sys:String x:Key="S_Settings_UpdateTitle">软件更新 (自动检测)</sys:String>
     <sys:String x:Key="S_Settings_CurrentVersion">当前版本 v{0}</sys:String>
     <sys:String x:Key="S_Settings_AutoUpdate">启动时自动检测新版本</sys:String>

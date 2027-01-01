@@ -77,6 +77,7 @@ public partial class MainWindow : Window
     private int _dragCompIndex = -1;
     private bool _sidebarCollapsed;
     private string _activeNavKey = "Overview";
+    private string _activePresetName = "";
     private string _currentTheme = "lavender";
     private bool _isLightMode;
     private bool _isPureBlack;
@@ -105,11 +106,13 @@ public partial class MainWindow : Window
     {
         _config = DspConfigModel.LoadFromFile(JamesDspPaths.AudioConfPath);
         _uiPrefs = UiPreferencesManager.Load();
+        _activePresetName = _uiPrefs.ActivePresetName;
         _saveDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         _saveDebounce.Tick += (_, _) =>
         {
             _saveDebounce.Stop();
             _ipc.PublishConfig(_config);
+            SyncActivePresetSelection();
             TxtFooter.Text = Loc.F("S_Footer_Synced", DateTime.Now.ToString("HH:mm:ss"));
         };
         _meterTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
@@ -508,7 +511,7 @@ public partial class MainWindow : Window
         UpdateDeviceProfileCard();
         UpdateStereoLabel();
 
-        // Quick preset placeholder item (replace item instance so WPF ComboBox SelectionBoxItem updates)
+        // Quick preset placeholder & manage items (replace item instances so WPF ComboBox SelectionBoxItem updates)
         if (CmbQuickPreset != null && CmbQuickPreset.Items.Count > 0)
         {
             bool prev = _suppressUiEvents;
@@ -517,7 +520,17 @@ public partial class MainWindow : Window
             {
                 int prevSel = CmbQuickPreset.SelectedIndex;
                 CmbQuickPreset.Items[0] = new ComboBoxItem { Content = Loc.T("S_Top_QuickPresetPlaceholder") };
-                CmbQuickPreset.SelectedIndex = prevSel;
+                int lastIdx = CmbQuickPreset.Items.Count - 1;
+                if (lastIdx > 0 && CmbQuickPreset.Items[lastIdx] is ComboBoxItem lastItem &&
+                    string.Equals(lastItem.Tag as string, "__manage__", StringComparison.Ordinal))
+                {
+                    CmbQuickPreset.Items[lastIdx] = new ComboBoxItem
+                    {
+                        Content = Loc.T("S_Top_QuickPresetManage"),
+                        Tag = "__manage__"
+                    };
+                }
+                CmbQuickPreset.SelectedIndex = Math.Clamp(prevSel, 0, CmbQuickPreset.Items.Count - 1);
             }
             finally { _suppressUiEvents = prev; }
         }
@@ -717,6 +730,10 @@ public partial class MainWindow : Window
                 SchedulePublish();
             });
         });
+        menu.Items.Add(Loc.T("S_Tray_Feedback"), null, (_, _) =>
+        {
+            Dispatcher.Invoke(() => OpenGitHubFeedback(FeedbackKind.General));
+        });
         menu.Items.Add("-");
         menu.Items.Add(Loc.T("S_Tray_Exit"), null, (_, _) => { _reallyExit = true; Close(); });
         _trayIcon.ContextMenuStrip = menu;
@@ -782,6 +799,7 @@ public partial class MainWindow : Window
                 Array.Copy(captured.Gains15, _eqGains, 15);
                 UpdateEqReadouts();
                 _config.SetToneEq(_eqFreqs, _eqGains);
+                SyncActiveEqPresetChip();
                 RedrawEqCurve();
                 SchedulePublish();
                 TxtFooter.Text = Loc.F("S_Footer_EqPreset", GetEqPresetDisplayName(captured));
@@ -862,6 +880,7 @@ public partial class MainWindow : Window
             if (!_isUiReady || _suppressUiEvents) return;
             setter((float)sld.Value);
             val.Text = getter().ToString("0.##", CultureInfo.InvariantCulture);
+            SyncReverbPresetDropdown();
             SchedulePublish();
         };
         sp.Children.Add(top);
@@ -988,6 +1007,7 @@ public partial class MainWindow : Window
         ApplyTitlebarTheme(bg, txtP, !lightMode);
         UpdatePowerPillVisual();
         RefreshActiveChainOverview();
+        SyncActiveEqPresetChip();
         RedrawEqCurve();
         RedrawCompCurve();
         RedrawGraphicEqCurve();
@@ -1031,7 +1051,9 @@ public partial class MainWindow : Window
         if (res != MessageBoxResult.Yes) return;
 
         _config = DspConfigModel.CreateDefaults();
+        PersistActivePresetName("");
         SyncControlsFromConfig();
+        SyncActivePresetSelection();
         UpdateAllCardVisualStates();
         UpdatePowerPillVisual();
         RefreshActiveChainOverview();
@@ -1162,6 +1184,7 @@ public partial class MainWindow : Window
             Array.Copy(_config.GetToneEqGains(), _eqGains, 15);
             UpdateEqFreqLabels();
             UpdateEqReadouts();
+            SyncActiveEqPresetChip();
 
             ChkPeq.IsChecked = _config.PeqEnable;
             SldPeqPreamp.Value = Math.Clamp(_config.PeqPreamp, -30, 0);
@@ -1183,9 +1206,11 @@ public partial class MainWindow : Window
             SyncIrWaveSlidersFromConfig();
             if (CmbIrSampleRate.SelectedIndex < 0) CmbIrSampleRate.SelectedIndex = 1; // 48kHz
             UpdateIrRateTextBox();
+            AutoSelectBundledIr(_config.ConvolverFile);
 
             ChkLiveprog.IsChecked = _config.LiveprogEnable;
             _currentEelFile = _config.LiveprogFile;
+            AutoSelectBundledEel(_currentEelFile);
             if (!string.IsNullOrEmpty(_currentEelFile) && File.Exists(_currentEelFile))
             {
                 string code = File.ReadAllText(_currentEelFile, Encoding.UTF8);
@@ -1211,6 +1236,7 @@ public partial class MainWindow : Window
 
             ChkReverb.IsChecked = _config.ReverbEnable;
             SyncReverbSlidersFromConfig();
+            SyncReverbPresetDropdown();
 
             ChkAutoDeviceProfile.IsChecked = _deviceProfiles.Settings.AutoSwitchEnabled;
             SyncSidebarSwitches();
@@ -1318,6 +1344,7 @@ public partial class MainWindow : Window
             {
                 _config = loaded;
                 SyncControlsFromConfig();
+                SyncActivePresetSelection();
                 UpdateAllCardVisualStates();
                 UpdatePowerPillVisual();
                 RefreshActiveChainOverview();
@@ -1554,6 +1581,7 @@ public partial class MainWindow : Window
         Array.Clear(_eqGains);
         UpdateEqReadouts();
         _config.SetToneEq(_eqFreqs, _eqGains);
+        SyncActiveEqPresetChip();
         RedrawEqCurve();
         SchedulePublish();
         TxtFooter.Text = Loc.T("S_Footer_EqFlatReset");
@@ -1610,6 +1638,7 @@ public partial class MainWindow : Window
         _eqGains[_dragEqIndex] = Math.Round(Math.Clamp(gain, -15.0, 15.0), 1);
         UpdateEqReadouts();
         _config.SetToneEq(_eqFreqs, _eqGains);
+        SyncActiveEqPresetChip();
         RedrawEqCurve();
     }
 
@@ -2867,6 +2896,161 @@ public partial class MainWindow : Window
         catch (Exception ex) { TxtWavStatus.Text = Loc.F("S_Settings_WavError", ex.Message); }
     }
 
+    // ---- Preset & Effect Auto-Sync Helpers ----
+    private void PersistActivePresetName(string name)
+    {
+        _activePresetName = (name ?? "").Trim();
+        _uiPrefs.ActivePresetName = _activePresetName;
+        try
+        {
+            UiPreferencesManager.Save(_uiPrefs);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // Non-fatal: active preset remains tracked in memory for this session
+            System.Diagnostics.Debug.WriteLine($"Failed to persist active preset name: {ex.Message}");
+        }
+    }
+
+    private void SyncActivePresetSelection()
+    {
+        if (CmbQuickPreset == null) return;
+        var match = _presets.FindMatchingPreset(_config, _activePresetName);
+        bool prev = _suppressUiEvents;
+        _suppressUiEvents = true;
+        try
+        {
+            if (match != null)
+            {
+                _activePresetName = match.Name;
+                int idx = _presetItems.FindIndex(p =>
+                    string.Equals(p.Name, match.Name, StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0)
+                {
+                    if (idx + 1 < CmbQuickPreset.Items.Count)
+                        CmbQuickPreset.SelectedIndex = idx + 1;
+                    if (LstPresets != null && idx < LstPresets.Items.Count)
+                        LstPresets.SelectedIndex = idx;
+                }
+                else
+                {
+                    if (CmbQuickPreset.Items.Count > 0)
+                        CmbQuickPreset.SelectedIndex = 0;
+                    if (LstPresets != null)
+                        LstPresets.SelectedIndex = -1;
+                }
+            }
+            else
+            {
+                if (CmbQuickPreset.Items.Count > 0)
+                    CmbQuickPreset.SelectedIndex = 0;
+                if (LstPresets != null)
+                    LstPresets.SelectedIndex = -1;
+            }
+        }
+        finally { _suppressUiEvents = prev; }
+    }
+
+    private void SyncReverbPresetDropdown()
+    {
+        if (CmbReverbPreset == null) return;
+        bool prev = _suppressUiEvents;
+        _suppressUiEvents = true;
+        try
+        {
+            int matchIdx = _config.FindMatchingReverbPresetIndex();
+            CmbReverbPreset.SelectedIndex = (matchIdx >= 0 && matchIdx < CmbReverbPreset.Items.Count)
+                ? matchIdx
+                : -1;
+        }
+        finally { _suppressUiEvents = prev; }
+    }
+
+    private void SyncActiveEqPresetChip()
+    {
+        if (_eqPresetButtons.Count == 0) return;
+        string? matchName = _config.FindMatchingEqPresetName();
+        foreach (var (btn, preset, _) in _eqPresetButtons)
+        {
+            bool isMatch = matchName != null &&
+                string.Equals(preset.Name, matchName, StringComparison.OrdinalIgnoreCase);
+            btn.SetResourceReference(Control.BackgroundProperty, isMatch ? "M3CardHeaderActive" : "M3ChipBg");
+            btn.SetResourceReference(Control.BorderBrushProperty, isMatch ? "M3Primary" : "M3Outline");
+        }
+    }
+
+    private void AutoSelectBundledEel(string? liveprogFile)
+    {
+        if (CmbBundledEel == null) return;
+        int matchIdx = -1;
+        if (!string.IsNullOrWhiteSpace(liveprogFile))
+        {
+            string targetName = System.IO.Path.GetFileName(liveprogFile.Trim());
+            for (int i = 0; i < CmbBundledEel.Items.Count; i++)
+            {
+                if (CmbBundledEel.Items[i] is ComboBoxItem item &&
+                    item.Tag is string bundledPath &&
+                    string.Equals(System.IO.Path.GetFileName(bundledPath), targetName, StringComparison.OrdinalIgnoreCase))
+                {
+                    matchIdx = i;
+                    break;
+                }
+            }
+        }
+        CmbBundledEel.SelectedIndex = matchIdx;
+    }
+
+    private static bool IsStagedBundledFileName(string fileName, string bundledName)
+    {
+        if (fileName.Length != 9 + bundledName.Length || fileName[8] != '_')
+            return false;
+        for (int i = 0; i < 8; i++)
+        {
+            if (!char.IsAsciiHexDigit(fileName[i]))
+                return false;
+        }
+        return fileName.AsSpan(9).Equals(bundledName.AsSpan(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void AutoSelectBundledIr(string? convolverFile)
+    {
+        if (LstBundledIr == null) return;
+        int matchIdx = -1;
+        if (!string.IsNullOrWhiteSpace(convolverFile))
+        {
+            string raw = convolverFile.Trim();
+            for (int i = 0; i < LstBundledIr.Items.Count; i++)
+            {
+                if (LstBundledIr.Items[i] is ListBoxItem item &&
+                    item.Tag is string bundledPath &&
+                    string.Equals(raw, bundledPath, StringComparison.OrdinalIgnoreCase))
+                {
+                    matchIdx = i;
+                    break;
+                }
+            }
+
+            if (matchIdx < 0)
+            {
+                string targetName = System.IO.Path.GetFileName(raw);
+                for (int i = 0; i < LstBundledIr.Items.Count; i++)
+                {
+                    if (LstBundledIr.Items[i] is ListBoxItem item && item.Tag is string bundledPath)
+                    {
+                        string bundledName = System.IO.Path.GetFileName(bundledPath);
+                        if (string.Equals(targetName, bundledName, StringComparison.OrdinalIgnoreCase) ||
+                            IsStagedBundledFileName(targetName, bundledName))
+                        {
+                            matchIdx = i;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        LstBundledIr.SelectedIndex = matchIdx;
+    }
+
     // ---- Presets & ZIP Backup/Restore ----
     private void RefreshPresetList()
     {
@@ -2883,21 +3067,35 @@ public partial class MainWindow : Window
             CmbQuickPreset.Items.Add(new ComboBoxItem { Content = Loc.T("S_Top_QuickPresetPlaceholder") });
             foreach (var p in _presetItems)
                 CmbQuickPreset.Items.Add(new ComboBoxItem { Content = p.Name, Tag = p.FilePath });
-            CmbQuickPreset.SelectedIndex = 0;
+            CmbQuickPreset.Items.Add(new ComboBoxItem
+            {
+                Content = Loc.T("S_Top_QuickPresetManage"),
+                Tag = "__manage__"
+            });
         }
         finally { _suppressUiEvents = prev; }
+
+        SyncActivePresetSelection();
     }
 
     private void OnQuickPresetChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!_isUiReady || _suppressUiEvents) return;
+        if (CmbQuickPreset.SelectedItem is ComboBoxItem ci &&
+            string.Equals(ci.Tag as string, "__manage__", StringComparison.Ordinal))
+        {
+            SyncActivePresetSelection();
+            SelectNav("Presets");
+            TxtPresetName.Focus();
+            return;
+        }
         int idx = CmbQuickPreset.SelectedIndex;
         if (idx <= 0 || idx > _presetItems.Count) return;
         var chosen = _presetItems[idx - 1];
-        LoadPresetFile(chosen.FilePath, chosen.Name);
+        LoadPresetFile(chosen.FilePath, chosen.Name, isSavedPreset: true);
     }
 
-    private void LoadPresetFile(string path, string displayName)
+    private void LoadPresetFile(string path, string displayName, bool isSavedPreset = false)
     {
         _config = _presets.LoadPreset(path);
         SyncControlsFromConfig();
@@ -2906,28 +3104,63 @@ public partial class MainWindow : Window
         RefreshActiveChainOverview();
         RedrawEqCurve(); RedrawCompCurve(); RedrawGraphicEqCurve(); RedrawPeqCurve();
         _ipc.PublishConfig(_config, forceLiveprogReload: true);
+
+        bool trackAsSaved = isSavedPreset;
+        string trackedName = displayName;
+        if (!trackAsSaved && !string.IsNullOrWhiteSpace(path))
+        {
+            try
+            {
+                string fullPath = System.IO.Path.GetFullPath(path);
+                string presetsRoot = System.IO.Path.GetFullPath(_presets.PresetsDirectory)
+                    .TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar)
+                    + System.IO.Path.DirectorySeparatorChar;
+                if (fullPath.StartsWith(presetsRoot, StringComparison.OrdinalIgnoreCase))
+                {
+                    trackAsSaved = true;
+                    trackedName = System.IO.Path.GetFileNameWithoutExtension(fullPath);
+                }
+            }
+            catch (Exception ex) when (ex is ArgumentException or PathTooLongException or NotSupportedException)
+            {
+                trackAsSaved = false;
+            }
+        }
+
+        if (trackAsSaved)
+            PersistActivePresetName(trackedName);
+        SyncActivePresetSelection();
         TxtFooter.Text = Loc.F("S_Footer_PresetLoaded", displayName);
     }
 
     private void OnSavePresetClick(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(TxtPresetName.Text)) return;
-        _presets.SavePreset(TxtPresetName.Text, _config);
+        if (string.IsNullOrWhiteSpace(TxtPresetName.Text))
+        {
+            TxtFooter.Text = Loc.T("S_Footer_PresetSaveEmpty");
+            return;
+        }
+        string savedPath = _presets.SavePreset(TxtPresetName.Text, _config);
+        string savedName = System.IO.Path.GetFileNameWithoutExtension(savedPath);
+        PersistActivePresetName(savedName);
         RefreshPresetList();
-        TxtFooter.Text = Loc.F("S_Footer_PresetSaved", TxtPresetName.Text);
+        TxtFooter.Text = Loc.F("S_Footer_PresetSaved", savedName);
     }
 
     private void OnLoadPresetClick(object sender, RoutedEventArgs e)
     {
         if (LstPresets.SelectedItem is ListBoxItem item && item.Tag is string path)
-            LoadPresetFile(path, item.Content?.ToString() ?? System.IO.Path.GetFileNameWithoutExtension(path));
+            LoadPresetFile(path, item.Content?.ToString() ?? System.IO.Path.GetFileNameWithoutExtension(path), isSavedPreset: true);
     }
 
     private void OnDeletePresetClick(object sender, RoutedEventArgs e)
     {
         if (LstPresets.SelectedItem is ListBoxItem item && item.Tag is string path)
         {
+            string deletedName = item.Content?.ToString() ?? System.IO.Path.GetFileNameWithoutExtension(path);
             _presets.DeletePreset(path);
+            if (string.Equals(deletedName, _activePresetName, StringComparison.OrdinalIgnoreCase))
+                PersistActivePresetName("");
             RefreshPresetList();
         }
     }
@@ -3112,6 +3345,114 @@ public partial class MainWindow : Window
         catch (Exception ex) { TxtDiagnose.Text = Loc.F("S_Devices_BenchError", ex.Message); }
         finally { BtnRunBenchmark.IsEnabled = true; }
     }
+
+    // ---- GitHub Feedback & Diagnostics ----
+    private FeedbackDiagnostics CollectFeedbackDiagnostics()
+    {
+        var active = new List<string>();
+        if (_config.CompanderEnable) active.Add("Compander");
+        if (_config.BassEnable) active.Add("BassBoost");
+        if (_config.ToneEnable) active.Add("MultimodalEQ");
+        if (_config.PeqEnable) active.Add("PEQ");
+        if (_config.GraphicEqEnable) active.Add("GraphicEQ");
+        if (_config.DdcEnable) active.Add("ViPER-DDC");
+        if (_config.ConvolverEnable) active.Add("Convolver");
+        if (_config.LiveprogEnable) active.Add("Liveprog");
+        if (_config.TubeEnable) active.Add("VacuumTube");
+        if (_config.StereoWideEnable) active.Add("StereoWide");
+        if (_config.CrossfeedEnable) active.Add("Crossfeed");
+        if (_config.ReverbEnable) active.Add("Reverb");
+
+        var def = GetDefaultDevice();
+        var t = _lastTelemetry;
+        return new FeedbackDiagnostics(
+            AppVersion: _appVersion,
+            OsVersion: Environment.OSVersion.VersionString,
+            UiLanguage: Loc.CurrentLanguage,
+            ApoLive: t?.IsApoLive ?? false,
+            DllRegistered: _cachedDllRegistered,
+            SampleRate: t?.SampleRate ?? 0,
+            Channels: t?.ChannelCount ?? 0,
+            LastProcessUs: t?.LastProcessUs ?? 0,
+            InstalledMode: def?.InstalledMode ?? "N/A",
+            ActiveModulesSummary: active.Count > 0 ? string.Join(", ", active) : "None",
+            DefaultEndpointName: def?.Name ?? "N/A");
+    }
+
+    private void OpenExternalUrl(string url)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url)
+            {
+                UseShellExecute = true
+            });
+            string msg = Loc.T("S_Footer_FeedbackOpened");
+            if (TxtFeedbackStatus != null) TxtFeedbackStatus.Text = msg;
+            TxtFooter.Text = msg;
+        }
+        catch (Exception ex)
+        {
+            string err = Loc.F("S_Dialog_OpenBrowserFail", ex.Message);
+            if (TxtFeedbackStatus != null) TxtFeedbackStatus.Text = err;
+            TxtFooter.Text = err;
+        }
+    }
+
+    private void OpenGitHubFeedback(FeedbackKind kind)
+    {
+        string url = FeedbackHelper.BuildGitHubIssueUrl(kind, CollectFeedbackDiagnostics());
+        OpenExternalUrl(url);
+    }
+
+    private void CopyDiagnosticsToClipboard()
+    {
+        try
+        {
+            string md = FeedbackHelper.BuildDiagnosticsMarkdown(CollectFeedbackDiagnostics());
+            System.Windows.Clipboard.SetText(md);
+            if (TxtFeedbackStatus != null)
+                TxtFeedbackStatus.Text = Loc.T("S_Settings_FeedbackDiagCopied");
+            TxtFooter.Text = Loc.T("S_Footer_DiagCopied");
+        }
+        catch (ExternalException ex)
+        {
+            string err = Loc.F("S_Settings_FeedbackClipboardFail", ex.Message);
+            if (TxtFeedbackStatus != null) TxtFeedbackStatus.Text = err;
+            TxtFooter.Text = err;
+        }
+    }
+
+    private void OnFeedbackButtonClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button btn) return;
+        var menu = new System.Windows.Controls.ContextMenu
+        {
+            PlacementTarget = btn,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom
+        };
+
+        var miBug = new System.Windows.Controls.MenuItem { Header = Loc.T("S_Top_FeedbackReportBug") };
+        miBug.Click += (_, _) => OpenGitHubFeedback(FeedbackKind.BugReport);
+        var miSuggest = new System.Windows.Controls.MenuItem { Header = Loc.T("S_Top_FeedbackSuggest") };
+        miSuggest.Click += (_, _) => OpenGitHubFeedback(FeedbackKind.FeatureSuggestion);
+        var miCopy = new System.Windows.Controls.MenuItem { Header = Loc.T("S_Top_FeedbackCopyDiag") };
+        miCopy.Click += (_, _) => CopyDiagnosticsToClipboard();
+        var miIssues = new System.Windows.Controls.MenuItem { Header = Loc.T("S_Top_FeedbackOpenIssues") };
+        miIssues.Click += (_, _) => OpenExternalUrl(FeedbackHelper.IssuesUrl);
+
+        menu.Items.Add(miBug);
+        menu.Items.Add(miSuggest);
+        menu.Items.Add(new Separator());
+        menu.Items.Add(miCopy);
+        menu.Items.Add(miIssues);
+        menu.IsOpen = true;
+    }
+
+    private void OnFeedbackBugClick(object sender, RoutedEventArgs e) => OpenGitHubFeedback(FeedbackKind.BugReport);
+    private void OnFeedbackFeatureClick(object sender, RoutedEventArgs e) => OpenGitHubFeedback(FeedbackKind.FeatureSuggestion);
+    private void OnFeedbackCopyDiagClick(object sender, RoutedEventArgs e) => CopyDiagnosticsToClipboard();
+    private void OnFeedbackIssuesClick(object sender, RoutedEventArgs e) => OpenExternalUrl(FeedbackHelper.IssuesUrl);
 
     // ---- Auto Update & User-Choice Update Flow ----
     private void LoadAndSyncUpdateSettings()

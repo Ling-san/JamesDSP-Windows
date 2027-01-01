@@ -21,6 +21,7 @@
 - **完整 13 个 DSP 音效模块**：覆盖 JamesDSP / RootlessJamesDSP 全部音效模块，内置脉冲响应、ViPER-DDC 耳机数据库与 Liveprog EEL2 脚本。
 - **Material You 桌面自适应界面**：参考 RootlessJamesDSP 风格的现代 WPF 控制台，提供 8 套 Material You 配色、深色 / 浅色 / AMOLED 模式、可折叠侧边栏、实时 IN/OUT 电平表，以及免重启的 **简体中文 / English** 双语切换。
 - **按设备自动切换配置 & ZIP 备份**：支持为不同播放设备保存并自动切换独立配置，支持预设/脚本/配置文件一键 ZIP 备份与还原。
+- **预设自动同步与 GitHub 反馈入口**：自动识别并高亮匹配的已保存预设、官方 EQ/混响预设、内置 Liveprog 脚本与脉冲响应；内置 GitHub Bug 反馈与建议入口（自动附带脱敏诊断信息）及中英双语 Issue 模板。
 - **内置自动检测更新**：默认对接 [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases)，支持用户自主选择（下载更新 / 24 小时后提醒 / 跳过此版本），并自动校验 PE 文件头与 SHA-256。
 
 ---
@@ -68,7 +69,7 @@ flowchart LR
 ## 安装与使用
 
 ### 方式一：安装包安装（推荐）
-1. 从 [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest) 下载 **`JamesDSP_Windows_Setup_1.0.0_x64.exe`**。
+1. 从 [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest) 下载 **`JamesDSP_Windows_Setup_1.1.0_x64.exe`**。
 2. 运行安装程序（需要管理员权限以注册 `JamesDSPAPO.dll`）。
 3. 可勾选 **「安装后自动启用默认音频设备的 APO 音效（智能自动匹配并实时验证）」** 自动挂载并验证当前播放设备。
 4. 也可在安装完成后打开 **JamesDSP for Windows → Windows APO 设备**，选中目标设备，保持 **`auto`** 模式并点击 **安装到选中设备（管理员）**。
@@ -99,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_installer.ps1
 ### 自动化验证结果
 所有测试均在隔离的临时 `JAMESDSP_DATA_DIR` 中运行（不会修改系统真实声卡注册表）：
 - **原生 APO 测试（`native/tests/apo_test_harness.cpp`）**：**`105/105` 通过** — 覆盖 `EFX`/`MFX`/`SFX` 三角色、Discovery/RAW 模式、`APOInitSystemEffects3` 初始化、格式协商、1ch/6ch 多声道安全、50 次并发热重载压力测试、`OFF→ON` 回归（电子管 / Crossfeed Mode 0 & 99 / 低音增强）、中文路径、分采样率 IR 切换、Liveprog IPC 变量/冻结，覆盖 **44.1 kHz (MFX)** 与 **48 kHz (EFX)** 双采样率。
-- **C# 跨层测试（`tests/JamesDSP.Core.Tests/Program.cs`）**：**`142/142` 通过**（`0 警告 / 0 错误`）— 覆盖配置与 IPC ABI（`4600` 字节）、`UpdateManager`（默认 GitHub 源、SemVer、SHA-256）、`AssetStaging`、`ApoInstallPlanner`、`UiPreferencesManager`、双语字典一致性（**515/515** 键），以及在 **44.1 kHz 与 48 kHz** 下通过真实 WAV 渲染验证**全部 13 个 DSP 模块**、**47/47 `.eel` 脚本**、**6/6 IR `.wav`** 和 **3/3 `.vdc` + 导出 `DDCData.json`**。
+- **C# 跨层测试（`tests/JamesDSP.Core.Tests/Program.cs`）**：**`149/149` 通过**（`0 警告 / 0 错误`）— 覆盖配置与 IPC ABI（`4600` 字节）、预设自动匹配（`19` 混响 / `18` EQ / 已保存 `.conf`）、`FeedbackHelper`（用户路径脱敏与 URL 长度截断）、`UpdateManager`（默认 GitHub 源、SemVer、SHA-256）、`AssetStaging`、`ApoInstallPlanner`、`UiPreferencesManager`、双语字典一致性（**535/535** 键），以及在 **44.1 kHz 与 48 kHz** 下通过真实 WAV 渲染验证**全部 13 个 DSP 模块**、**47/47 `.eel` 脚本**、**6/6 IR `.wav`** 和 **3/3 `.vdc` + 导出 `DDCData.json`**。
 
 ---
 

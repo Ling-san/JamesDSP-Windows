@@ -95,6 +95,8 @@
                             Content="{DynamicResource S_Top_ResetAll}" ToolTip="{DynamicResource S_Top_ResetAllTooltip}" Click="OnResetAllClick"/>
                     <Button x:Name="BtnQuickLang" Style="{StaticResource M3Chip}" Margin="0,0,8,0" Padding="10,5"
                             Content="EN" ToolTip="{DynamicResource S_Top_LangTooltip}" Click="OnQuickLangToggleClick"/>
+                    <Button x:Name="BtnFeedback" Style="{StaticResource M3Chip}" Margin="0,0,8,0" Padding="10,5"
+                            Content="{DynamicResource S_Top_Feedback}" ToolTip="{DynamicResource S_Top_FeedbackTooltip}" Click="OnFeedbackButtonClick"/>
                     <Border x:Name="ApoStatusPill" CornerRadius="13" Padding="10,5"
                             Background="{DynamicResource M3Surface}" BorderBrush="{DynamicResource M3Outline}"
                             BorderThickness="1" Cursor="Hand" VerticalAlignment="Center"
@@ -1416,13 +1418,32 @@
                                         </WrapPanel>
                                     </StackPanel>
                                 </Border>
-                                <Border Style="{StaticResource M3Card}">
+                                <Border Style="{StaticResource M3Card}" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="{DynamicResource S_Settings_DataTrayTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
                                         <TextBlock x:Name="TxtDataDir" Text="" FontSize="12"
                                                    Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <TextBlock Text="{DynamicResource S_Settings_TrayHint}" FontSize="11.5"
                                                    Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource M3Card}">
+                                    <StackPanel>
+                                        <TextBlock Text="{DynamicResource S_Settings_FeedbackTitle}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                        <TextBlock Text="{DynamicResource S_Settings_FeedbackDesc}" FontSize="12"
+                                                   Foreground="{DynamicResource M3TextSecondary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                        <WrapPanel>
+                                            <Button x:Name="BtnFeedbackBug" Style="{StaticResource M3FilledBtn}" Margin="0,0,8,6"
+                                                    Content="{DynamicResource S_Settings_FeedbackReportBug}" Click="OnFeedbackBugClick"/>
+                                            <Button x:Name="BtnFeedbackFeature" Style="{StaticResource M3Chip}" Margin="0,0,8,6"
+                                                    Content="{DynamicResource S_Settings_FeedbackSuggest}" Click="OnFeedbackFeatureClick"/>
+                                            <Button x:Name="BtnFeedbackCopyDiag" Style="{StaticResource M3Chip}" Margin="0,0,8,6"
+                                                    Content="{DynamicResource S_Settings_FeedbackCopyDiag}" Click="OnFeedbackCopyDiagClick"/>
+                                            <Button x:Name="BtnFeedbackIssues" Style="{StaticResource M3Chip}" Margin="0,0,0,6"
+                                                    Content="{DynamicResource S_Settings_FeedbackOpenIssues}" Click="OnFeedbackIssuesClick"/>
+                                        </WrapPanel>
+                                        <TextBlock x:Name="TxtFeedbackStatus" Text="" FontSize="11.5"
+                                                   Foreground="{DynamicResource M3Primary}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
@@ -1433,7 +1454,7 @@
                                             <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,3"
                                                     Background="{DynamicResource M3CanvasBg}"
                                                     BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.8">
-                                                <TextBlock x:Name="TxtCurrentVersion" Text="v1.0.0" FontSize="11.5"
+                                                <TextBlock x:Name="TxtCurrentVersion" Text="v1.1.0" FontSize="11.5"
                                                            Foreground="{DynamicResource M3TextSecondary}"/>
                                             </Border>
                                             <TextBlock Text="{DynamicResource S_Settings_UpdateTitle}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>

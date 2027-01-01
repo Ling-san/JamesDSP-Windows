@@ -228,7 +228,7 @@ HRESULT STDMETHODCALLTYPE JamesDSPAPO::GetRegistrationProperties(APO_REG_PROPERT
     wcsncpy_s(props->szFriendlyName, 256, friendly, _TRUNCATE);
     wcsncpy_s(props->szCopyrightInfo, 256, L"JamesDSP for Windows (GPLv2)", _TRUNCATE);
     props->u32MajorVersion = 1;
-    props->u32MinorVersion = 0;
+    props->u32MinorVersion = 1;
     props->u32MinInputConnections = 1;
     props->u32MaxInputConnections = 1;
     props->u32MinOutputConnections = 1;

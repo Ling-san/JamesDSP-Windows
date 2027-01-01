@@ -8,6 +8,7 @@ namespace JamesDSP.Core;
 public sealed class UiPreferences
 {
     public string Language { get; set; } = "auto";
+    public string ActivePresetName { get; set; } = "";
 }
 
 public static class UiPreferencesManager
@@ -60,6 +61,7 @@ public static class UiPreferencesManager
             string json = File.ReadAllText(path, Encoding.UTF8).TrimStart('\uFEFF');
             var prefs = JsonSerializer.Deserialize<UiPreferences>(json, JsonOptions) ?? new UiPreferences();
             prefs.Language = NormalizeLanguageSetting(prefs.Language);
+            prefs.ActivePresetName = (prefs.ActivePresetName ?? "").Trim();
             return prefs;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
@@ -72,6 +74,7 @@ public static class UiPreferencesManager
     {
         ArgumentNullException.ThrowIfNull(prefs);
         prefs.Language = NormalizeLanguageSetting(prefs.Language);
+        prefs.ActivePresetName = (prefs.ActivePresetName ?? "").Trim();
 
         string dir = JamesDspPaths.UserLocalDirectory;
         Directory.CreateDirectory(dir);

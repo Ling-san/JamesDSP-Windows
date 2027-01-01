@@ -1,5 +1,5 @@
 ﻿#define MyAppName "JamesDSP for Windows"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "JamesDSP Windows Port"
 #define MyAppExeName "JamesDSP.App.exe"
 #define MyCfgExeName "JamesDSP.Configurator.exe"

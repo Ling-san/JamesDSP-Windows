@@ -1,0 +1,26 @@
+name: Feature Request / 功能建议
+description: Suggest an improvement or new feature / 提出功能建议或改进意见
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Motivation / 需求背景与问题
+      description: What problem or use case are you trying to solve? / 您希望解决什么问题或满足什么使用场景？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 建议方案
+      description: Describe the feature or behavior you would like to see / 请描述您希望实现的功能或交互方式
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & Diagnostics / 环境与诊断信息
+      description: Auto-filled when opened from JamesDSP Feedback button (user paths scrubbed) / 从应用内反馈按钮打开时自动填充（已脱敏用户路径）
+      render: markdown
+    validations:
+      required: false

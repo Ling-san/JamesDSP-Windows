@@ -308,6 +308,56 @@ public sealed class DspConfigModel
         ReverbDelay = p.DelayMs;
     }
 
+    public int FindMatchingReverbPresetIndex(float tolerance = 1e-3f)
+    {
+        static bool Near(float a, float b, float tol) => MathF.Abs(a - b) <= tol;
+
+        foreach (var p in OfficialReverbPresets)
+        {
+            if (ReverbOsf == p.Osf &&
+                ReverbLpfInput == p.LpfInput &&
+                ReverbLpfBass == p.LpfBass &&
+                ReverbLpfDamp == p.LpfDamp &&
+                ReverbLpfOutput == p.LpfOutput &&
+                Near(ReverbReflectionAmount, p.ReflectionAmount, tolerance) &&
+                Near(ReverbFinalWet, p.FinalWet, tolerance) &&
+                Near(ReverbFinalDry, p.FinalDry, tolerance) &&
+                Near(ReverbReflectionFactor, p.ReflectionFactor, tolerance) &&
+                Near(ReverbReflectionWidth, p.ReflectionWidth, tolerance) &&
+                Near(ReverbWidth, p.Width, tolerance) &&
+                Near(ReverbWet, p.Wet, tolerance) &&
+                Near(ReverbLfoWander, p.LfoWander, tolerance) &&
+                Near(ReverbBassBoost, p.BassBoost, tolerance) &&
+                Near(ReverbLfoSpin, p.LfoSpin, tolerance) &&
+                Near(ReverbDecay, p.Decay, tolerance) &&
+                Near(ReverbDelay, p.DelayMs, tolerance))
+            {
+                return p.Index;
+            }
+        }
+        return -1;
+    }
+
+    public string? FindMatchingEqPresetName(double tolerance = 0.05)
+    {
+        double[] gains = GetToneEqGains();
+        foreach (var p in OfficialEqPresets)
+        {
+            if (p.Gains15.Length != 15) continue;
+            bool match = true;
+            for (int i = 0; i < 15; i++)
+            {
+                if (Math.Abs(gains[i] - p.Gains15[i]) > tolerance)
+                {
+                    match = false;
+                    break;
+                }
+            }
+            if (match) return p.Name;
+        }
+        return null;
+    }
+
     public string ToConfString(bool includeExtended = false)
     {
         var inv = CultureInfo.InvariantCulture;

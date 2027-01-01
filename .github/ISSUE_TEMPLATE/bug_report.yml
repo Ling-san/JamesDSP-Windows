@@ -1,0 +1,38 @@
+name: Bug Report / 错误反馈
+description: Report a crash, audio issue, or unexpected behavior / 报告崩溃、音频异常或功能问题
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem Description / 问题描述
+      description: Briefly describe what went wrong / 请简要描述遇到的问题
+      placeholder: What happened? / 发生了什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce / 复现步骤
+      description: How can we reproduce this issue? / 如何稳定复现该问题？
+      placeholder: |
+        1. Open ...
+        2. Enable ...
+        3. Observe ...
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior / 期望行为
+      description: What did you expect to happen? / 您期望的正常表现是什么？
+    validations:
+      required: false
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment & Diagnostics / 环境与诊断信息
+      description: Auto-filled when opened from JamesDSP Feedback button (user paths scrubbed) / 从应用内反馈按钮打开时自动填充（已脱敏用户路径）
+      render: markdown
+    validations:
+      required: false

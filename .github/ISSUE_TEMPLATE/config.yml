@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Releases & Updates / 发布与更新
+    url: https://github.com/Ling-san/JamesDSP-Windows/releases
+    about: Download the latest Windows installer and view release notes / 下载最新安装包并查看更新日志

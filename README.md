@@ -21,6 +21,7 @@
 - **Full 13-Module DSP Suite**: Every effect from JamesDSP / RootlessJamesDSP with bundled IRs, ViPER-DDC database, and Liveprog EEL2 scripts.
 - **Material You Desktop-Adaptive UI**: Modern WPF console inspired by RootlessJamesDSP with 8 Material You color palettes, Dark / Light / AMOLED modes, collapsible sidebar, real-time IN/OUT peak meters, and zero-restart **English / 简体中文** language switching.
 - **Per-Device Profiles & ZIP Backup**: Save/auto-switch audio profiles per playback endpoint and back up/restore presets, scripts, and configs as a single ZIP archive.
+- **Automatic Preset Sync & GitHub Feedback**: Auto-highlights matching saved presets, official EQ/reverb presets, bundled Liveprog scripts, and IRs across the UI; includes built-in GitHub bug-report/feedback entry points (with sanitized diagnostics) and bilingual Issue Templates.
 - **Built-in Auto-Updater**: Checks [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases) with user choice (Download / Snooze 24 h / Skip version), PE header validation, and SHA-256 verification.
 
 ---
@@ -68,7 +69,7 @@ flowchart LR
 ## Installation & Usage
 
 ### Option 1: Windows Installer (Recommended)
-1. Download **`JamesDSP_Windows_Setup_1.0.0_x64.exe`** from [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest).
+1. Download **`JamesDSP_Windows_Setup_1.1.0_x64.exe`** from [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest).
 2. Run the installer (requires administrator rights to register `JamesDSPAPO.dll`).
 3. Optional installer task: enable **"Automatically enable APO on the default audio device (auto-detect and live-verify)"** to automatically hook and verify your active playback device.
 4. Or open **JamesDSP for Windows → Windows APO Devices**, select your playback device, keep mode on **`auto`**, and click **Install to Selected Device (Admin)**.
@@ -99,7 +100,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build_installer.ps1
 ### Automated Verification Summary
 Every build runs both test suites in an isolated `JAMESDSP_DATA_DIR` temp directory (never touches live Windows audio registry keys):
 - **Native APO Harness (`native/tests/apo_test_harness.cpp`)**: **`105/105` checks passed** — COM/CLSID (`EFX`/`MFX`/`SFX`), discovery/RAW modes, `APOInitSystemEffects3` init, format negotiation, 1ch/6ch safety, 50-reload concurrency stress test, `OFF→ON` regressions (`VacuumTube`, `Crossfeed` Mode 0/99, `BassBoost`), Unicode Chinese paths, per-SR IR switching, Liveprog IPC variable/freeze, across both **44.1 kHz (MFX)** and **48 kHz (EFX)**.
-- **C# Cross-Layer Suite (`tests/JamesDSP.Core.Tests/Program.cs`)**: **`142/142` checks passed** (`0 warnings, 0 errors`) — config/IPC ABI (`4600` bytes), `UpdateManager` (default GitHub feed, SemVer, SHA-256 verification), `AssetStaging`, `ApoInstallPlanner`, `UiPreferencesManager`, bilingual dictionary parity (**515/515** keys), and real WAV audio processing across **all 13 DSP modules**, **47/47 `.eel` scripts**, **6/6 IR `.wav` files**, and **3/3 `.vdc` + exported `DDCData.json`** at **both 44.1 kHz and 48 kHz**.
+- **C# Cross-Layer Suite (`tests/JamesDSP.Core.Tests/Program.cs`)**: **`149/149` checks passed** (`0 warnings, 0 errors`) — config/IPC ABI (`4600` bytes), preset auto-matching (`19` reverb / `18` EQ / saved `.conf`), `FeedbackHelper` (path scrubbing & URL clamping), `UpdateManager` (default GitHub feed, SemVer, SHA-256 verification), `AssetStaging`, `ApoInstallPlanner`, `UiPreferencesManager`, bilingual dictionary parity (**535/535** keys), and real WAV audio processing across **all 13 DSP modules**, **47/47 `.eel` scripts**, **6/6 IR `.wav` files**, and **3/3 `.vdc` + exported `DDCData.json`** at **both 44.1 kHz and 48 kHz**.
 
 ---
 
