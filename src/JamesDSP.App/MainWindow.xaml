@@ -1454,7 +1454,7 @@
                                             <Border DockPanel.Dock="Right" CornerRadius="10" Padding="9,3"
                                                     Background="{DynamicResource M3CanvasBg}"
                                                     BorderBrush="{DynamicResource M3Outline}" BorderThickness="0.8">
-                                                <TextBlock x:Name="TxtCurrentVersion" Text="v1.1.0" FontSize="11.5"
+                                                <TextBlock x:Name="TxtCurrentVersion" Text="v1.1.1" FontSize="11.5"
                                                            Foreground="{DynamicResource M3TextSecondary}"/>
                                             </Border>
                                             <TextBlock Text="{DynamicResource S_Settings_UpdateTitle}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>

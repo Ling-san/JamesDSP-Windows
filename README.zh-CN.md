@@ -69,7 +69,7 @@ flowchart LR
 ## 安装与使用
 
 ### 方式一：安装包安装（推荐）
-1. 从 [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest) 下载 **`JamesDSP_Windows_Setup_1.1.0_x64.exe`**。
+1. 从 [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest) 下载 **`JamesDSP_Windows_Setup_1.1.1_x64.exe`**。
 2. 运行安装程序（需要管理员权限以注册 `JamesDSPAPO.dll`）。
 3. 可勾选 **「安装后自动启用默认音频设备的 APO 音效（智能自动匹配并实时验证）」** 自动挂载并验证当前播放设备。
 4. 也可在安装完成后打开 **JamesDSP for Windows → Windows APO 设备**，选中目标设备，保持 **`auto`** 模式并点击 **安装到选中设备（管理员）**。

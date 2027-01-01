@@ -74,7 +74,7 @@ if (-not (Test-Path $ReleaseDir)) { New-Item -ItemType Directory -Force -Path $R
 if ($LASTEXITCODE -ne 0) { throw "ISCC compilation failed with exit code $LASTEXITCODE" }
 
 # 7. Emit latest.json update manifest (UTF-8 without BOM) & summary
-$AppVersion = "1.1.0"
+$AppVersion = "1.1.1"
 $setupExe = Join-Path $ReleaseDir "JamesDSP_Windows_Setup_${AppVersion}_x64.exe"
 if (-not (Test-Path $setupExe)) { throw "Expected installer not found: $setupExe" }
 $item = Get-Item $setupExe
@@ -85,7 +85,7 @@ $manifestObj = [ordered]@{
     tag_name     = "v$AppVersion"
     name         = "JamesDSP for Windows $AppVersion"
     published_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
-    notes        = "JamesDSP for Windows ${AppVersion}: Automatic preset/reverb/EQ/Liveprog/IR selection sync across the UI, built-in GitHub Feedback & Bug Report entry points with sanitized diagnostics, bilingual Issue Templates, and native APO v1.1."
+    notes        = "JamesDSP for Windows ${AppVersion}: Fix Error 5 (locked JamesDSPAPO.dll) during overwrite upgrades by stopping Audiosrv with rename fallback and guaranteed restart, plus all v1.1.0 preset auto-sync and GitHub feedback features."
     html_url     = "https://github.com/Ling-san/JamesDSP-Windows/releases/tag/v$AppVersion"
     download_url = $item.Name
     sha256       = $hash.ToLowerInvariant()

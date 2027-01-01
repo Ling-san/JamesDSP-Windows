@@ -69,7 +69,7 @@ flowchart LR
 ## Installation & Usage
 
 ### Option 1: Windows Installer (Recommended)
-1. Download **`JamesDSP_Windows_Setup_1.1.0_x64.exe`** from [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest).
+1. Download **`JamesDSP_Windows_Setup_1.1.1_x64.exe`** from [GitHub Releases](https://github.com/Ling-san/JamesDSP-Windows/releases/latest).
 2. Run the installer (requires administrator rights to register `JamesDSPAPO.dll`).
 3. Optional installer task: enable **"Automatically enable APO on the default audio device (auto-detect and live-verify)"** to automatically hook and verify your active playback device.
 4. Or open **JamesDSP for Windows → Windows APO Devices**, select your playback device, keep mode on **`auto`**, and click **Install to Selected Device (Admin)**.
